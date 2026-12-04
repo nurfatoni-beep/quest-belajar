@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quest Belajar RPG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: platform kursus yang hangat dan rapi, bergaya game pixel; dipakai tiap hari
+   IDEA: kursus = petualangan: banner pemandangan pixel, bab yang kebuka satu-satu, lencana tiap bab
+   PICTURE: lanskap pixel per kursus (gunung, bukit, pohon) di banner kursus, kartu kelas, dan title screen
+   COLOUR and TYPE: malam #0f1123, panel #191c35, CTA kuning #ffd23f teks hitam, biru #2f9bff, XP teal; Pixelify Sans + Nunito
+   LAYOUT: top bar → banner kursus → bab (kiri) + sidebar progres (kanan); latihan split materi | tantangan + bar bawah */
+:root{color-scheme:dark;--bg:#0f1123;--panel:#191c35;--panel2:#22264a;--line:#30355f;--ink:#f1f3ff;--mute:#a3a9cf;--hp:#ff5e5b;--xp:#3ad6c4;--gold:#ffd23f;--blue:#2f9bff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.px{font-family:"Pixelify Sans",Nunito,sans-serif;font-weight:700;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,5vw,48px)}h2{font-size:24px;margin-bottom:10px}h3{font-size:18px}
+p{margin:0 0 10px}
+.wrap{max-width:1180px;margin:0 auto;padding:18px max(4vw,14px) 90px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.grid{display:grid;gap:18px;grid-template-columns:minmax(0,1fr) minmax(0,330px)}
+.g2{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.g2{grid-template-columns:minmax(0,1fr)}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bar{height:10px;background:#0a0c1a;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:99px;transition:width .4s}
+.hp>i{background:var(--hp)}.xp>i{background:var(--xp)}.sx>i{background:var(--blue)}.gx>i{background:var(--gold)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}
+.mute{color:var(--mute);font-size:14px}
+.gold{color:var(--gold);font-weight:800;white-space:nowrap}
+button,.btn{font:800 15px Nunito,sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:hover,.btn:hover{filter:brightness(1.15)}button:active{transform:translateY(1px)}
+button:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.sm{min-height:34px;padding:3px 12px;font-size:13px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.cta{background:var(--gold);color:#111;border-color:#000;box-shadow:0 4px 0 #8a6a00}.cta:active{box-shadow:0 1px 0 #8a6a00}
+.go{background:var(--blue);border-color:#0b4f8f;color:#fff}.warn{background:#a8433f;border-color:#5a1f1c}.gbtn{background:#8a6a14}.on{background:#2f3a7a;border-color:var(--gold)}
+.ghost{background:transparent;border:1px dashed var(--line);color:var(--mute)}
+input,textarea,select{font:16px Nunito,sans-serif;width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:#0b0d1d;color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--xp)}
+label{font-weight:800;font-size:14px;display:block;margin:10px 0 4px}
+.tag{font:700 12px Nunito;padding:2px 10px;border-radius:99px;background:#0b0d1d;color:var(--mute);white-space:nowrap;border:1px solid var(--line)}
+.t-card{color:#8fd3ff}.t-lesson{color:#ffd23f}.t-note{color:#b8f2a4}.t-link{color:#e0b3ff}
+.li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.li:last-child{border:0}
+svg.pxl{image-rendering:pixelated;flex:none}
+.scene{display:block;width:100%;height:100%;image-rendering:pixelated}
+/* top bar */
+.top{position:sticky;top:0;z-index:5;background:#0b0d1dee;border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+.topin{max-width:1180px;margin:0 auto;padding:8px max(4vw,14px);display:flex;gap:14px;align-items:center}
+.logo{display:flex;gap:8px;align-items:center;font:700 20px "Pixelify Sans";color:var(--ink);text-decoration:none;white-space:nowrap}
+.nav{display:flex;gap:2px;overflow-x:auto;flex:1;scrollbar-width:none}
+.nav a{flex:none;display:flex;gap:7px;align-items:center;padding:8px 11px;border-radius:8px;color:var(--mute);text-decoration:none;font:700 15px Nunito}
+.nav a:hover{color:var(--ink);background:var(--panel)}.nav a.cur{color:var(--ink);background:var(--panel2)}
+.me{display:flex;gap:8px;align-items:center;white-space:nowrap}
+@media(max-width:760px){.topin{flex-wrap:wrap}.nav{order:3;flex-basis:100%}.logo span{display:none}}
+/* course hero */
+.hero{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);min-height:clamp(260px,34vw,360px);margin-bottom:18px;display:flex;align-items:center}
+.hero>svg{position:absolute;inset:0}
+.hero .in{position:relative;padding:clamp(20px,4vw,44px);max-width:640px}
+.hero h1{text-shadow:0 4px 0 #0008;margin:12px 0 10px}
+.hero p{font-weight:700;text-shadow:0 2px 6px #000c;max-width:56ch}
+.hero .tag{background:#0b0d1dcc}
+.shade{position:absolute;inset:0;background:linear-gradient(90deg,#0b0d1de6 0,#0b0d1d99 45%,transparent 75%)}
+@media(max-width:600px){.shade{background:linear-gradient(#0b0d1d55,#0b0d1de6)}}
+/* chapters */
+.chap{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
+.chap>summary{list-style:none;display:flex;gap:14px;align-items:center;padding:16px 18px;cursor:pointer}
+.chap>summary::-webkit-details-marker{display:none}
+.num{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font:700 18px "Pixelify Sans";flex:none}
+.num.ok{background:var(--xp);color:#062;border-color:var(--xp)}
+.chap h3{font-size:21px;flex:1}.chev{transition:transform .2s;color:var(--mute)}.chap[open] .chev{transform:rotate(180deg)}
+.exl{background:#0b0d1d;margin:0 14px 14px;border-radius:10px;padding:6px 14px}
+.exr{display:grid;grid-template-columns:110px minmax(0,1fr) 110px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #1e2244}
+.exr:last-child{border:0}.exr .btn,.exr button{width:100%}
+.lockd{border:1px solid var(--line);color:var(--mute);background:transparent;font-family:"Pixelify Sans"}
+@media(max-width:560px){.exr{grid-template-columns:minmax(0,1fr) 96px}.exr .mute:first-child{display:none}}
+.bdg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.bdg div{display:grid;place-items:center;gap:2px;text-align:center;font-size:11px;color:var(--mute)}
+/* exercise */
+.exw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:60vh}
+.exw>section{padding:clamp(16px,3vw,30px);overflow:auto}
+.exw>section+section{background:#0b0d1d;border-left:1px solid var(--line)}
+@media(max-width:860px){.exw{grid-template-columns:minmax(0,1fr)}.exw>section+section{border-left:0;border-top:1px solid var(--line)}}
+.reader{font-size:17px;line-height:1.75;max-width:70ch}.reader ul{padding-left:20px}.reader p{white-space:pre-wrap}
+.reader h3{font-size:22px;margin:22px 0 8px}.reader ol{padding-left:22px}
+figure.vis{margin:18px 0;background:#0b0d1d;border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font-size:15px;line-height:1.45}
+figure.vis figcaption{font:700 15px "Pixelify Sans";color:var(--gold);margin-bottom:10px}
+.vflow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
+.vflow .node{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-weight:700}
+.vflow .arr{color:var(--xp);font-weight:800}
+.vstack>div{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1.4fr);gap:10px;padding:8px 12px;border-radius:6px;margin-bottom:4px;color:#0b0d1d;font-weight:700}
+.vstack>div span:last-child{font-weight:600}
+@media(max-width:560px){.vstack>div{grid-template-columns:minmax(0,1fr)}}
+.vtab{border-collapse:collapse;width:100%}.vtab th,.vtab td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}.vtab th{color:var(--xp)}
+.vcmp{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}.vcmp>div{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:8px;padding:10px 12px}
+.vcmp b{color:var(--c);font-family:"Pixelify Sans";font-size:17px}.vcmp ul{margin:6px 0 0;padding-left:18px}
+.vsteps{list-style:none;counter-reset:s;padding:0;margin:0}.vsteps li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start;margin-bottom:8px}
+.vsteps li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--blue);display:grid;place-items:center;font:700 14px "Pixelify Sans"}
+.vtopo{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:6px 0}.vtopo .nd{display:grid;justify-items:center;gap:4px;padding:6px 8px;min-width:70px;text-align:center;font-weight:700;font-size:13px}
+.vtopo .ln{flex:0 0 22px;height:3px;background:var(--xp)}
+.vbits{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.vbits span{display:flex;gap:2px}.vbits i{width:15px;height:24px;display:grid;place-items:center;font:700 11px monospace;border-radius:3px;font-style:normal;background:#2a2f55}.vbits i.n{background:var(--blue)}
+.vcall{border-left:4px solid var(--gold);background:#2a250c}.vcall figcaption{color:var(--gold)}
+figure.vis pre{margin:0;white-space:pre;font:14px/1.5 ui-monospace,Consolas,monospace;color:#cfe8ff}
+.seqsvg{width:100%;min-width:420px;height:auto;display:block}
+.drop{display:grid;place-items:center;gap:6px;text-align:center;padding:26px 16px;border:2px dashed var(--line);border-radius:12px;background:#0b0d1d;cursor:pointer}
+.drop.over{border-color:var(--gold);background:#1a1d3a}
+.mc{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px;background:var(--panel)}
+.mc .q{font-weight:800;margin-bottom:10px;white-space:pre-wrap}
+.opts{display:grid;gap:8px}
+.opt{justify-content:flex-start;text-align:left;font-weight:600;align-items:flex-start;width:100%}
+.opt b{font-family:"Pixelify Sans";color:var(--gold);min-width:16px}
+.opt.sel{border-color:var(--gold);background:#2f3a7a}.opt.ok{background:#1f6b45;border-color:#3ad6c4}.opt.no{background:#7c2f2c;border-color:#ff5e5b}
+.bottom{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#0b0d1df2;border-top:1px solid var(--line)}
+.bottom .in{max-width:1180px;margin:0 auto;padding:10px max(4vw,14px);display:flex;gap:10px;align-items:center}
+.flashc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px}
+.flashc>div{background:var(--panel);padding:12px}.flashc>div+div{color:var(--xp);font-weight:700}
+/* title */
+.title{position:relative;min-height:min(600px,86vh);border-radius:16px;overflow:hidden;border:1px solid var(--line);display:grid;place-items:center;text-align:center}
+.title>svg{position:absolute;inset:0}
+.title .in{position:relative;padding:30px 16px}
+.big{font:700 clamp(54px,11vw,104px)/.95 "Pixelify Sans";color:var(--gold);text-shadow:0 6px 0 #7a4b00,0 12px 30px #000a}
+.menu{display:grid;gap:12px;width:min(340px,86vw);margin:26px auto 0}
+.menu button{font:700 19px "Pixelify Sans";min-height:54px}
+.cc{text-align:left;padding:0;overflow:hidden;display:block;border-radius:12px;background:var(--panel);font-weight:600;height:100%}
+.cc .ban{height:110px;display:block}.cc .bd{padding:12px 14px;display:block}
+.cc.on{outline:3px solid var(--gold)}
+.sw{width:38px;height:38px;min-height:38px;padding:0;border-radius:8px}.sw.on{outline:3px solid #fff;outline-offset:2px}
+.pedestal{display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 85%,#2f3a7a 0 30%,transparent 31%),#0b0d1d;border:1px solid var(--line);border-radius:12px;min-height:260px}
+/* arena */
+.arena{position:relative;height:clamp(240px,38vw,330px);border-radius:12px;border:1px solid var(--line);overflow:hidden;background:linear-gradient(#1d2b4a 0,#2e3f66 45%,#3b2f4f 62%,#2a2233 62%,#1a1520 100%)}
+.arena .flr{position:absolute;left:0;right:0;bottom:0;height:38%;background:repeating-linear-gradient(90deg,#2a2233 0 46px,#241d2c 46px 92px);border-top:4px solid #4a3d5c}
+.torch{position:absolute;top:18%;width:10px;height:26px;background:#5a4630}
+.torch::before{content:"";position:absolute;left:-6px;top:-22px;width:22px;height:24px;border-radius:50%;background:radial-gradient(#fff3a0,#ff9a2e 55%,transparent 70%);animation:fl 1.2s infinite alternate}
+@keyframes fl{to{transform:scale(1.15,.9)}}
+.ent{position:absolute;bottom:20%;display:flex;flex-direction:column;align-items:center;gap:6px}
+.ent svg{filter:drop-shadow(0 6px 0 rgba(0,0,0,.45))}
+.nm{font-family:"Pixelify Sans";font-size:14px;background:rgba(0,0,0,.6);padding:2px 8px;border-radius:6px;white-space:nowrap}
+.ahud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-family:"Pixelify Sans"}
+.ahud span{background:rgba(0,0,0,.6);padding:3px 10px;border-radius:6px}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+.pop{position:absolute;font:700 24px "Pixelify Sans";text-shadow:0 2px 0 #000;animation:up 1s forwards;pointer-events:none}
+@keyframes up{to{transform:translateY(-60px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.shake,.pop,.torch::before{animation:none}.pop{display:none}.chev{transition:none}}
+.qtext{font-size:19px;font-weight:800;margin:0 0 12px;white-space:pre-wrap}
+.bopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:600px){.bopts{grid-template-columns:minmax(0,1fr)}}
+.exp{margin-top:12px;padding:12px;border-left:4px solid var(--xp);background:#0b0d1d;border-radius:6px;white-space:pre-wrap}
+.flash{min-height:180px;display:grid;place-items:center;text-align:center;padding:24px;background:#0b0d1d;border:1px solid var(--line);border-radius:12px}
+.huge{font:700 clamp(48px,10vw,88px)/1 "Pixelify Sans";color:var(--gold)}
+.pips{display:inline-flex;gap:4px}.pips i{width:12px;height:12px;border-radius:3px;background:var(--xp)}.pips i.x{background:#2a2f55}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.banner{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#3a300a;border:1px solid var(--gold);border-radius:12px;padding:12px 16px;margin-bottom:16px}
+.hide{display:none!important}
+.toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:#000;border:1px solid var(--gold);padding:10px 16px;border-radius:8px;font-weight:800;z-index:9;max-width:92vw}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:grid;place-items:center;z-index:8;padding:16px;overflow:auto}
+.modal .card{max-width:520px;width:100%}
+.note{font-size:13px;color:var(--mute);border-left:3px solid var(--gold);padding-left:8px}
+</style>
+</head>
+<body>
+<header class="top" id="top"></header>
+<div class="wrap">
+  <main id="view"></main>
+  <p class="mute" id="saveSt">Progres disimpan di browser ini</p>
+</div>
+<div id="bottom"></div>
+<div id="modal"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>dstr(new Date());const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return dstr(d)};
+const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const okColor=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#e2403c';
+
+/* ===== sprites ===== */
+const SPR={
+slime:["....aaaa....","..aaccaaaa..",".acccaaaaaa.",".aaaaaaaaaa.","aawkaaaawkaa","aakkaaaakkaa","aaaaaaaaaaaa","aaaarrrraaaa","baaaaaaaaaab",".bbbbbbbbbb."],
+bat:["a............a","aa..a....a..aa","aaa.aa..aa.aaa","aaaaaaaaaaaaaa","aaaaawaawaaaaa","aaa.akaaka.aaa","aa...aaaa...aa","a.....rr.....a"],
+ghost:["...cccccc...","..cccccccc..",".cccccccccc.",".cckkcckkcc.",".cckkcckkcc.",".cccccccccc.",".cccckkcccc.",".cccccccccc.",".cccccccccc.",".cc.cc.cc.c.",".c...c..c..."],
+golem:["...bbbbbb...","..baaaaaab..","..barrarab..","..baaaaaab..","bbbbaaaabbbb","baaabaabaaab","baaaaaaaaaab","bab.baab.bab","bb..baab..bb","...bb..bb...","..bbb..bbb.."],
+dragon:["..b..........b..",".bab........bab.",".baab.aaaa.baab.","..baaaaaaaaaab..","...aaawaaawaaa..","...aaakaaakaaa..","..aaaaaaaaaaaa..",".aaaarwrwrwraaa.",".aaaaaaaaaaaaaa.","aacaaaaaaaaaacaa","aaccaaaaaaaaccaa","a.ccc.aaaa.ccc.a","...cc.a..a.cc...","......a..a......",".....bb..bb....."],
+hero:["...hhhhhh...","..hhhhhhhh..","..hhffffhh..","..hfkffkfh..","...ffffff...",".e.rrrrrr...",".e.rrrrrrr..","eeerryrrrrd.",".e.rrrrrr.dd","...rrrrrr.dd","...bb..bb...","..bbb..bbb.."],
+dummy:["...dddd...","..dffffd..","..dfkkfd..","..dffffd..","...dddd...","dddddddddd","...dddd...","...dddd...","...dddd...","....dd....","....dd....","..dddddd.."],
+coin:["..yyyy..",".yyyyyy.","yyykkyyy","yyykyyyy","yyykyyyy","yyykkyyy",".yyyyyy.","..yyyy.."],
+badge:["..aaaaaa..",".aaccccaa.","aaccwwccaa","aacwwwwcaa","aacwwwwcaa","aaccwwccaa",".aaccccaa.","..aaaaaa..","..r....r..",".rr....rr."],
+i_belajar:["bbbbbbb.","bwwwwwb.","bwkkwwb.","bwwwwwb.","bwkkkwb.","bwwwwwb.","bbbbbbb.","........"],
+i_latihan:["......ee",".....ee.","....ee..","d..ee...",".dee....","..dd....",".d.d....","d......."],
+i_ujian:[".kkkkkk.","kssssssk","ks....sk","ks....sk","ks.rr.sk","ks....sk","ks....sk","kkkkkkkk"],
+i_bikin:[".hhhhh..","h..d..h.","...d....","...d....","...d....","...d....","...d....","...d...."],
+i_pustaka:["kkkkkkkk","krbgyrbk","krbgyrbk","kkkkkkkk","kgyrbgyk","kgyrbgyk","kkkkkkkk","........"],
+i_profil:[".yyyyyy.","yrrrrrry","yrryyrry","yryyyyry","yrryyrry",".yrrrry.","..yrry..","...yy..."]};
+const BASE={k:'#151515',w:'#ffffff',r:'#e2403c',h:'#b9c3cf',f:'#f2c49b',e:'#e6eef5',y:'#ffd23f',d:'#9a6a3c',g:'#58c95a',s:'#7d8299',b:'#3b7bd8'};
+const TIERPAL=[{a:'#58c95a',b:'#2e7d32',c:'#a7f0a0'},{a:'#4aa3ff',b:'#1d5fa8',c:'#b5dcff'},{a:'#b07cff',b:'#6a3fb3',c:'#e0ccff'},{a:'#ff8a3d',b:'#a84f16',c:'#ffd0a8'},{a:'#e64a6a',b:'#8f1f38',c:'#ffb3c2'},{a:'#ffd447',b:'#9c7a12',c:'#fff3b8'}];
+const BCOL=['#3ad6c4','#2f9bff','#b07cff','#ff8a3d','#e64a6a','#ffd23f','#58c95a','#ff6fb5'];
+function sprite(rows,pal,px){const w=Math.max(...rows.map(r=>r.length)),h=rows.length;let s='';
+ rows.forEach((r,y)=>[...r].forEach((ch,x)=>{const c=(pal||{})[ch]||BASE[ch];if(ch!=='.'&&c)s+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${c}"/>`}));
+ return `<svg class="pxl" width="${w*px}" height="${h*px}" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" aria-hidden="true">${s}</svg>`}
+const LOOK={a:['#e2403c','#3a7bd5','#2fa36b','#8e4fd6','#e08a2e','#3ad6c4','#d6407f','#4b5563'],h:['#b9c3cf','#ffd23f','#5b3a29','#1f2937','#e5e7eb','#c0392b'],f:['#f2c49b','#d9a066','#a56b46','#6b4226']};
+const heroPal=l=>({r:okColor(l?.a),h:okColor(l?.h||'#b9c3cf'),f:okColor(l?.f||'#f2c49b'),b:'#3a2a1a',d:'#7a5230'});
+/* pixel landscape, seeded per course */
+function hashS(s){let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
+function mix(a,b,t){const p=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),A=p(a),B=p(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
+function scene(seed,color,night){let h=hashS(seed);const r=()=>(h=Math.imul(h^(h>>>15),2246822507)>>>0,(h%10000)/10000);const W=192,H=96,c=okColor(color),id='g'+hashS(seed+night).toString(36);
+ const skyT=night?'#0c1233':mix('#3b4fb8',c,.15),skyB=night?'#3b3566':mix('#9fd8ff',c,.35);let s=`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${skyT}"/><stop offset="1" stop-color="${skyB}"/></linearGradient>
+ <g id="${id}t"><rect x="2" y="0" width="1" height="1" fill="#1d5b33"/><rect x="1" y="1" width="3" height="2" fill="#1d5b33"/><rect x="0" y="3" width="5" height="2" fill="#174a2a"/><rect x="2" y="5" width="1" height="2" fill="#5a3a22"/></g></defs><rect width="${W}" height="${H}" fill="url(#${id})"/>`;
+ if(night)for(let i=0;i<26;i++)s+=`<rect x="${Math.floor(r()*W)}" y="${Math.floor(r()*44)}" width="1" height="1" fill="#fff" opacity="${(.4+r()*.6).toFixed(2)}"/>`;
+ else for(let i=0;i<3;i++){const x=Math.floor(r()*170),y=6+Math.floor(r()*20);s+=`<rect x="${x}" y="${y}" width="16" height="3" fill="#fff" opacity=".85"/><rect x="${x+4}" y="${y-2}" width="8" height="2" fill="#fff" opacity=".85"/>`}
+ s+=night?`<rect x="150" y="10" width="10" height="10" fill="#fff6c9"/><rect x="148" y="12" width="14" height="6" fill="#fff6c9"/>`:`<rect x="152" y="10" width="10" height="10" fill="#fff3a6"/>`;
+ [[48,night?'#2a2f62':mix('#6b7fc8',c,.25)],[60,night?'#1f2550':mix('#4b5fa8',c,.3)]].forEach(([base,fill],L)=>{let pts=`0,${H} `,x=0,caps='';
+  while(x<W){const pk=base-12-Math.floor(r()*22),w=18+Math.floor(r()*26);pts+=`${x},${base} ${x+w/2},${pk} ${x+w},${base} `;
+   if(!night&&L===0)caps+=`<polygon points="${x+w/2-4},${pk+5} ${x+w/2},${pk} ${x+w/2+4},${pk+5}" fill="#f4f7ff"/>`;x+=w-4}
+  s+=`<polygon points="${pts}${W},${H}" fill="${fill}"/>`+caps});
+ const g1=night?'#1d3a2a':mix('#4fae55',c,.12),g2=night?'#16301f':mix('#3c8f45',c,.12);
+ s+=`<rect x="0" y="66" width="${W}" height="30" fill="${g1}"/><rect x="0" y="66" width="${W}" height="2" fill="${night?'#2b5a3d':'#79d27a'}"/><rect x="0" y="80" width="${W}" height="16" fill="${g2}"/>`;
+ for(let i=0;i<12;i++){const x=Math.floor(r()*186),y=56+Math.floor(r()*18);s+=`<use href="#${id}t" x="${x}" y="${y}"/>`}
+ for(let i=0;i<30;i++)s+=`<rect x="${Math.floor(r()*W)}" y="${70+Math.floor(r()*24)}" width="1" height="1" fill="${['#ff8ad8','#fff','#ffd23f','#c9a0ff'][i%4]}"/>`;
+ return`<svg class="scene" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" aria-hidden="true">${s}</svg>`}
+
+/* ===== storage ===== */
+let IDX={v:3,chars:[],last:''},S=null,SC='title',PK=null,db=null,uidU=null,sample=null,wq=Promise.resolve(),stC=null;
+const lget=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const lset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const col=()=>db.collection('data/users/'+uidU);
+const PART_MAX=150000,LW={},LL={};
+function stMsg(t){const e=$('#saveSt');if(e)e.textContent=t}
+function cwRaw(k,j){if(!db||!uidU||LW[k]===j)return;LW[k]=j;wq=wq.then(async()=>{try{await col().doc(k).set({json:j,at:Date.now()});stMsg('Progres tersinkron ke akun kamu')}
+ catch(e){delete LW[k];stMsg('Sinkron ke akun gagal. Tetap tersimpan di browser; pakai Ekspor buat backup.')}})}
+function cw(k,v){cwRaw(k,JSON.stringify(v))}
+function cdel(k){if(!db||!uidU)return;delete LW[k];wq=wq.then(()=>col().doc(k).delete()).catch(()=>{})}
+async function crRaw(k){const s=await col().doc(k).get();const d=s&&(typeof s.data==='function'?s.data():s);return d&&d.json?d.json:null}
+async function cr(k){const j=await crRaw(k);return j?JSON.parse(j):null}
+function lsetRaw(k,j){if(LL[k]===j)return true;try{localStorage.setItem(k,j);LL[k]=j;return true}catch(e){stMsg('Penyimpanan browser penuh. Progres tetap aman di akun kalau sinkron jalan; pakai Ekspor buat backup.');return false}}
+function lrm(k){delete LL[k];try{localStorage.removeItem(k)}catch(e){}}
+// Satu karakter = 1 dokumen inti (tanpa items) + dokumen per bab (dipecah lagi tiap ~150 KB)
+function splitState(st){const core=Object.assign({},st);delete core.items;const ids=new Set(st.babs.map(b=>b.id)),G=new Map();
+ st.items.forEach(i=>{const k=ids.has(i.tid)?i.tid:'_';if(!G.has(k))G.set(k,[]);G.get(k).push(i)});
+ const parts={};G.forEach((arr,k)=>{const base='b'+String(k).replace(/[^\w-]/g,'_').slice(0,40);let cur=[],len=0,n=0;
+  const flush=()=>{parts[base+'_'+n++]=JSON.stringify(cur);cur=[];len=0};
+  arr.forEach(i=>{const l=JSON.stringify(i).length;if(len+l>PART_MAX&&cur.length)flush();cur.push(i);len+=l});if(cur.length)flush()});
+ core.split=Object.keys(parts);return{core:JSON.stringify(core),parts,keys:core.split}}
+function joinState(core,arrs){const st=Object.assign({},core);delete st.split;st.items=[].concat(...arrs);return st}
+function writeLocal(st){const{core,parts,keys}=splitState(st),pre='qb3-c-'+st.id,old=lget(pre);
+ for(const k of keys)lsetRaw(pre+'-'+k,parts[k]);lsetRaw(pre,core);
+ if(old&&Array.isArray(old.split))old.split.filter(k=>!keys.includes(k)).forEach(k=>lrm(pre+'-'+k))}
+function readLocal(id){const pre='qb3-c-'+id,core=lget(pre);if(!core)return null;if(!Array.isArray(core.split))return core;
+ const arrs=[];for(const k of core.split){const a=lget(pre+'-'+k);if(!Array.isArray(a))return null;arrs.push(a)}
+ core.split.forEach((k,i)=>LL[pre+'-'+k]=JSON.stringify(arrs[i]));return joinState(core,arrs)}
+const CK={};
+function writeCloud(st){if(!db||!uidU)return;const{core,parts,keys}=splitState(st),pre='c3_'+st.id;
+ for(const k of keys)cwRaw(pre+'_'+k,parts[k]);cwRaw(pre,core);
+ (CK[st.id]||[]).filter(k=>!keys.includes(k)).forEach(k=>cdel(pre+'_'+k));CK[st.id]=keys}
+async function readCloud(id){const pre='c3_'+id,cj=await crRaw(pre);if(!cj)return null;const core=JSON.parse(cj);
+ if(!Array.isArray(core.split)){CK[id]=[];return core}
+ const raw=await Promise.all(core.split.map(k=>crRaw(pre+'_'+k)));if(raw.some(r=>!r))return null;
+ core.split.forEach((k,i)=>LW[pre+'_'+k]=raw[i]);CK[id]=core.split.slice();return joinState(core,raw.map(r=>JSON.parse(r)))}
+async function delChar(id){const pre='qb3-c-'+id,lc=lget(pre);(lc&&lc.split||[]).forEach(k=>lrm(pre+'-'+k));lrm(pre);
+ if(!db||!uidU)return;let keys=CK[id];if(!keys){try{const c=await cr('c3_'+id);keys=c&&c.split||[]}catch(e){keys=[]}}
+ keys.forEach(k=>cdel('c3_'+id+'_'+k));cdel('c3_'+id);delete CK[id]}
+const meta=st=>({id:st.id,name:st.hero.name,cls:st.cls.name,topic:st.cls.topic,color:st.cls.color,look:st.hero.look,lv:st.hero.lv,last:Date.now(),pack:st.cls.pack||''});
+function saveIdx(){lset('qb3-idx',IDX);cw('i3',IDX)}
+function save(){if(!S)return;writeLocal(S);const i=IDX.chars.findIndex(c=>c.id===S.id);if(i>=0)IDX.chars[i]=meta(S);else IDX.chars.push(meta(S));IDX.last=S.id;lset('qb3-idx',IDX);
+ clearTimeout(stC);const st=S;stC=setTimeout(()=>{writeCloud(st);cw('i3',IDX)},900)}
+async function loadChar(id){let st=null;if(db&&uidU){try{st=await readCloud(id)}catch(e){}}if(!st)st=readLocal(id);if(st&&st.v===3){st=Object.assign(newChar('x',{},{}),st);writeLocal(st)}return st}
+function newChar(name,look,cls){return{v:3,id:uid(),hero:{name,look,lv:1,xp:0,gold:20,sp:0,perks:{},streak:0,best:0,last:'',potion:1,scroll:1},
+ cls:{name:cls.name||'Penjelajah',topic:cls.topic||'',desc:cls.desc||'',color:okColor(cls.color),pack:cls.pack||'',pver:0},
+ stats:{train:0,read:0,gather:0,mine:0,correct:0,answered:0,days:0,exams:0,passed:0},babs:[],items:[],quests:[],prog:{},free:false,
+ daily:{day:'',train:0,gather:0,exam:0,course:0,claimed:[]},log:[],exams:[],pref:{}}}
+function migrate(){const v=lget('qb2');if(!v||!Array.isArray(v.items)||!v.items.length||lget('qb3-migrated'))return;
+ const subs=v.subjects||[],st=newChar(v.hero?.name||'Petualang',{a:'#e2403c',h:'#b9c3cf',f:'#f2c49b'},{name:'Penjelajah',topic:(subs[0]||{}).name||'Data lama',color:'#e2403c'});
+ Object.assign(st.hero,v.hero||{},{look:st.hero.look});delete st.hero.cls;Object.assign(st.stats,v.stats||{});
+ st.babs=subs.flatMap(s=>(s.topics||[]).map(t=>({id:t.id,name:(subs.length>1?s.name+' · ':'')+t.name,xp:t.xp||0})));
+ st.items=v.items.map(i=>{const r=Object.assign({},i);delete r.sid;return r});['quests','exams','log'].forEach(k=>st[k]=v[k]||[]);
+ IDX.chars.push(meta(st));writeLocal(st);lset('qb3-migrated',1);saveIdx()}
+IDX=Object.assign(IDX,lget('qb3-idx')||{});migrate();
+(async()=>{try{sample=await claude.use('sample');try{IMG_OK=!!(sample&&(await sample.limits())?.images)}catch(e){}}catch(e){}
+ try{const u=await claude.use('user');db=await claude.use('db');if(!u||!db)return;uidU=await u.id();
+  const ci=await cr('i3');
+  if(ci&&Array.isArray(ci.chars)){const loc=IDX.chars.filter(c=>!ci.chars.some(x=>x.id===c.id));IDX=Object.assign({v:3,chars:[],last:''},ci);
+   for(const c of loc){const st=readLocal(c.id);if(st){IDX.chars.push(c);writeCloud(st)}}saveIdx()}
+  else{for(const c of IDX.chars){const st=readLocal(c.id);if(st)writeCloud(st)}saveIdx()}
+  $('#saveSt').textContent='Progres tersinkron ke akun kamu'}catch(e){}})().then(()=>{if(SC!=='game')render()});
+fetch('packs/index.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(v=>{PK=Array.isArray(v)?v:[]}).catch(()=>{PK=[]}).finally(()=>{if(SC!=='game'||!EX)render()});
+
+/* ===== helpers ===== */
+const need=lv=>Math.round(40*Math.pow(lv,1.45));
+function mastery(xp){let lv=1,n=25;while(xp>=n){xp-=n;lv++;n=Math.round(25*Math.pow(lv,1.4))}return{lv,cur:xp,need:n}}
+const title=lv=>lv>=30?'Archmage':lv>=20?'Sage':lv>=12?'Ksatria':lv>=6?'Squire':'Novice';
+const TYPES=['card','lesson','note','link'],TN={card:'Kartu',note:'Catatan',lesson:'Materi',link:'Link'};
+const bab=id=>S.babs.find(b=>b.id===id);
+const babName=id=>bab(id)?.name||'Umum';
+function babByName(n){n=String(n||'').trim()||'Umum';let b=S.babs.find(x=>x.name.toLowerCase()===n.toLowerCase());if(!b){b={id:uid(),name:n,xp:0};S.babs.push(b)}return b}
+const perk=k=>S.hero.perks[k]||0;
+const maxhp=()=>50+S.hero.lv*4+perk('hp')*15;
+const isDue=i=>i.type==='card'&&(!i.srs||i.srs.due<=today());
+const itTitle=i=>i.type==='card'?i.q:i.title;
+const packOf=()=>(PK||[]).find(p=>p.id===S.cls.pack);
+const hasUpd=()=>{const p=packOf();return p&&+p.version>(S.cls.pver||0)};
+function bar(cls,v,m){return`<div class="bar ${cls}"><i style="width:${Math.min(100,m?v/m*100:0)}%"></i></div>`}
+function log(t){S.log.unshift({at:Date.now(),t});S.log.length=Math.min(S.log.length,40)}
+function award(base,kind,tid){const h=S.hero,x=Math.round(base*(1+.15*perk(kind)));h.xp+=x;let up=0;
+ while(h.xp>=need(h.lv)){h.xp-=need(h.lv);h.lv++;h.sp++;up=1}
+ if(up){toast(`LEVEL UP! Level ${h.lv} · ${title(h.lv)} · +1 poin perk`);log(`Naik ke Level ${h.lv}`)}
+ const b=bab(tid);if(b)b.xp=(b.xp||0)+x;return x}
+function gold(n){n=Math.round(n*(1+.2*perk('gold')));S.hero.gold+=n;return n}
+function daily(){const t=today();if(S.daily.day===t)return;const h=S.hero;
+ h.streak=h.last===addDays(-1)?h.streak+1:1;h.best=Math.max(h.best,h.streak);h.last=t;S.stats.days++;S.daily={day:t,train:0,gather:0,exam:0,course:0,claimed:[]};save()}
+const DQ=[{id:'co',t:'Selesaikan 2 latihan kursus',k:'course',max:2,x:40,g:15},{id:'tr',t:'Training 20 kartu',k:'train',max:20,x:50,g:20},{id:'ex',t:'Lulus 1 ujian',k:'exam',max:1,x:60,g:30}];
+const QS={S:[30,10],M:[80,30],L:[200,80]};
+function babOpts(sel,all){return(all?`<option value="">Semua bab</option>`:'')+S.babs.map(b=>`<option value="${b.id}" ${b.id===sel?'selected':''}>${esc(b.name)}</option>`).join('')}
+function babField(p){return`<label for="${p}T">Bab</label><input id="${p}T" list="dlT" maxlength="80" value="${esc(S.pref.t||'')}" placeholder="mis. Bab 1 atau Subnetting"><datalist id="dlT">${S.babs.map(b=>`<option value="${esc(b.name)}">`).join('')}</datalist>`}
+function readBab(p){const n=$('#'+p+'T').value;S.pref.t=n;return babByName(n)}
+function mergeItems(arr){let add=0,upd=0;const d=today();
+ (arr||[]).forEach(o=>{if(!o||!TYPES.includes(o.type))return;const f={};['q','a','title','body','url'].forEach(k=>{if(o[k]!=null)f[k]=String(o[k])});
+  if(o.type==='card'?!(f.q&&f.a):!f.title)return;const b=babByName(o.topic);const ex=o.id!=null?S.items.find(i=>i.pid===String(o.id)):null;
+  if(ex){Object.assign(ex,f,{type:o.type,tid:b.id});upd++}else{const it=Object.assign({id:uid(),tid:b.id,type:o.type,created:d,reads:0},f);if(o.id!=null)it.pid=String(o.id);S.items.push(it);add++}});
+ return{add,upd}}
+async function fetchPack(p){if(!/^[\w.-]+\.json$/.test(p.file||''))throw 0;const r=await fetch('packs/'+p.file);if(!r.ok)throw 0;return r.json()}
+const inl=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>');
+function md(s){return String(s||'').replace(/\r/g,'').split(/\n\s*\n/).map(b=>{const L=b.split('\n').filter(l=>l.trim()!=='');if(!L.length)return'';
+ const v=L[0].match(/^::(\w+)\s*(.*)$/);if(v)return vis(v[1].toLowerCase(),v[2].trim(),L.slice(1));
+ if(/^##\s+/.test(L[0])&&L.length===1)return`<h3>${inl(L[0].replace(/^##\s+/,''))}</h3>`;
+ if(L.every(l=>/^\s*[-•]\s+/.test(l)))return`<ul>${L.map(l=>`<li>${inl(l.replace(/^\s*[-•]\s+/,''))}</li>`).join('')}</ul>`;
+ if(L.every(l=>/^\s*\d+[.)]\s+/.test(l)))return`<ol>${L.map(l=>`<li>${inl(l.replace(/^\s*\d+[.)]\s+/,''))}</li>`).join('')}</ol>`;
+ return`<p>${L.map(inl).join('\n')}</p>`}).join('')}
+const TOPO={pc:["kkkkkkkk","kbbbbbbk","kbwbbbbk","kbbbbbbk","kkkkkkkk","...kk...","..kkkk..","........"],sw:["........","kkkkkkkk","kssssssk","kgsgsgsk","kssssssk","kkkkkkkk","........","........"],
+ rt:["..kkkk..",".kbbbbk.","kbwbbwbk","kbbwwbbk","kbwbbwbk",".kbbbbk.","..kkkk..","........"],srv:["kkkkkkk.","ksssgsk.","kkkkkkk.","ksssgsk.","kkkkkkk.","ksssgsk.","kkkkkkk.","........"],
+ cloud:["........","...ww...","..wwww..",".wwwwww.","wwwwwwww","wwwwwwww",".wwwwww.","........"],fw:["rrrrrrrr","rkkrkkkr","rrrrrrrr","rkkkrkkr","rrrrrrrr","rkkrkkkr","rrrrrrrr","........"],
+ ap:["k.....k.",".k...k..","..k.k...","...k....","...k....","..kkk...",".kgssk..","........"],hp:["..kkkk..","..kbbk..","..kbbk..","..kbbk..","..kbbk..","..kkkk..","........","........"]};
+function topoIcon(n){const t=n.toLowerCase();const k=/firewall/.test(t)?'fw':/internet|cloud|awan|\bisp\b|\bwan\b|upstream/.test(t)?'cloud':/switch/.test(t)?'sw':/router|\bbras\b|\bbng\b|gateway|\bpe\b|\bce\b|mikrotik/.test(t)?'rt':/\bap\b|wifi|wireless|\bonu\b|\bont\b|modem/.test(t)?'ap':/\bhp\b|phone|ponsel/.test(t)?'hp':/pc|laptop|komputer|client|klien|host|user|pelanggan/.test(t)?'pc':'srv';
+ return sprite(TOPO[k],{w:'#cfe8ff',b:'#2f9bff',s:'#7d8299',g:'#3ad6c4',r:'#e2403c',k:'#d8dcf0'},4)}
+function vis(t,ttl,L){const fig=(h,cls='')=>`<figure class="vis ${cls}">${ttl?`<figcaption>${esc(ttl)}</figcaption>`:''}${h}</figure>`,sp=l=>l.split('|').map(x=>x.trim());
+ try{switch(t){
+ case'flow':return fig(L.map(l=>`<div class="vflow">${l.split(/\s*(?:->|→|>)\s*/).filter(Boolean).map((n,i)=>`${i?'<span class="arr">→</span>':''}<span class="node">${inl(n)}</span>`).join('')}</div>`).join(''));
+ case'stack':return fig(`<div class="vstack">${L.map((l,i)=>{const c=sp(l);return`<div style="background:${BCOL[i%8]}"><b>${inl(c[0])}</b><span>${inl(c[1]||'')}</span><span>${inl(c.slice(2).join(' | '))}</span></div>`}).join('')}</div>`);
+ case'table':{const H=sp(L[0]||'');return fig(`<table class="vtab"><thead><tr>${H.map(h=>`<th>${inl(h)}</th>`).join('')}</tr></thead><tbody>${L.slice(1).map(l=>`<tr>${sp(l).map(c=>`<td>${inl(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`)}
+ case'compare':return fig(`<div class="vcmp">${L.map((l,i)=>{const k=l.indexOf(':');return`<div style="--c:${BCOL[(i*3)%8]}"><b>${inl(k>0?l.slice(0,k):l)}</b><ul>${(k>0?l.slice(k+1):'').split(';').map(x=>x.trim()).filter(Boolean).map(x=>`<li>${inl(x)}</li>`).join('')}</ul></div>`}).join('')}</div>`);
+ case'steps':return fig(`<ol class="vsteps">${L.map(l=>`<li><span>${inl(l.replace(/^\s*\d+[.)]\s*/,''))}</span></li>`).join('')}</ol>`);
+ case'topo':return fig(L.map(l=>`<div class="vtopo">${l.split(/\s*(?:->|→|>|—|--)\s*/).filter(Boolean).map((n,i)=>`${i?'<span class="ln"></span>':''}<span class="nd">${topoIcon(n)}<span>${inl(n)}</span></span>`).join('')}</div>`).join(''));
+ case'tip':case'warn':case'info':return fig(`<p style="margin:0;white-space:pre-wrap">${L.map(inl).join('\n')}</p>`,'vcall');
+ case'code':return fig(`<pre><code>${esc(L.join('\n'))}</code></pre>`);
+ case'seq':return fig(seqSvg(L));
+ case'subnet':return fig(subnetVis(ttl||L[0]||''));
+ default:return`<p>${[ttl,...L].map(inl).join('\n')}</p>`}}catch(e){return`<p>${L.map(inl).join('\n')}</p>`}}
+function seqSvg(L){const ev=L.map(l=>l.match(/^\s*(.+?)\s*(?:->|→|>)\s*(.+?)\s*:\s*(.*)$/)).filter(Boolean),P=[];ev.forEach(m=>[m[1],m[2]].forEach(p=>{if(!P.includes(p))P.push(p)}));
+ if(P.length<2)return`<p>${L.map(inl).join('\n')}</p>`;const W=620,gap=(W-120)/(P.length-1),x=p=>60+P.indexOf(p)*gap,H=70+ev.length*48;
+ let s=P.map(p=>`<rect x="${x(p)-55}" y="6" width="110" height="30" rx="6" fill="#22264a" stroke="#30355f"/><text x="${x(p)}" y="26" text-anchor="middle" fill="#f1f3ff" font-weight="700" font-size="14">${esc(p.slice(0,16))}</text><line x1="${x(p)}" y1="36" x2="${x(p)}" y2="${H-6}" stroke="#30355f" stroke-dasharray="4 4"/>`).join('');
+ ev.forEach((m,i)=>{const y=70+i*48,a=x(m[1]),b=x(m[2]),d=b>a?1:-1;s+=`<line x1="${a}" y1="${y}" x2="${b-d*8}" y2="${y}" stroke="#3ad6c4" stroke-width="2.5"/><polygon points="${b},${y} ${b-d*10},${y-5} ${b-d*10},${y+5}" fill="#3ad6c4"/><text x="${(a+b)/2}" y="${y-8}" text-anchor="middle" fill="#ffd23f" font-size="14" font-weight="700">${esc(m[3].slice(0,40))}</text>`});
+ return`<svg class="seqsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Diagram urutan">${s}</svg>`}
+function subnetVis(t){const m=String(t).match(/(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\s*\/\s*(\d{1,2})/);if(!m||m.slice(1,5).some(o=>+o>255)||+m[5]>32)return`<p>${esc(t)}</p>`;
+ const n=+m[5],ip=((+m[1]<<24)>>>0)+(+m[2]<<16)+(+m[3]<<8)+(+m[4]),mask=n?(0xFFFFFFFF<<(32-n))>>>0:0,net=(ip&mask)>>>0,bc=(net|(~mask>>>0))>>>0,q=v=>[24,16,8,0].map(s=>(v>>>s)&255).join('.');
+ const bits=ip.toString(2).padStart(32,'0'),host=n>=31?2**(32-n):2**(32-n)-2,f=n>=31?net:net+1,l=n>=31?bc:bc-1;
+ return`<div class="vbits">${[0,1,2,3].map(o=>`<span>${[...bits.slice(o*8,o*8+8)].map((b,i)=>`<i class="${o*8+i<n?'n':''}">${b}</i>`).join('')}</span>`).join('')}</div>
+ <p class="mute" style="margin:0 0 8px"><span style="color:var(--blue)">■</span> ${n} bit network · <span style="color:#8a90c0">■</span> ${32-n} bit host</p>
+ <table class="vtab"><tbody>${[['Alamat',q(ip)+'/'+n],['Subnet mask',q(mask)],['Network',q(net)],['Broadcast',n>=31?'-':q(bc)],['Host pertama – terakhir',q(f)+' – '+q(l)],['Host usable',host.toLocaleString('id-ID')]].map(r=>`<tr><td>${r[0]}</td><td><b>${r[1]}</b></td></tr>`).join('')}</tbody></table>`}
+const VGUIDE=`VISUAL (wajib kalau konsepnya bisa digambar, minimal 1 per materi). Sisipkan di "body" sebagai blok sendiri, dipisah baris kosong sebelum dan sesudahnya. Format persis:
+::flow Judul
+A > B > C
+::stack Judul
+Lapisan atas | singkat | keterangan
+Lapisan bawah | singkat | keterangan
+::seq Judul
+Client > Server: pesan
+Server > Client: balasan
+::table Judul
+Kolom1 | Kolom2 | Kolom3
+isi | isi | isi
+::compare Judul
+Hal A: poin; poin; poin
+Hal B: poin; poin; poin
+::steps Judul
+Langkah satu
+Langkah dua
+::topo Judul
+PC > Switch > Router > Internet
+::subnet 192.168.1.10/26
+::tip Judul
+isi tips singkat
+::code Judul
+baris perintah/konfigurasi
+Teks biasa: paragraf dipisah baris kosong, poin pakai "- ", sub-judul pakai "## Judul".`;
+
+/* ===== course structure ===== */
+function course(){return S.babs.map((b,bi)=>{const its=S.items.filter(i=>i.tid===b.id),les=its.filter(i=>i.type==='lesson'),cards=its.filter(i=>i.type==='card'),ex=[];
+ les.forEach(l=>ex.push({id:b.id+':L:'+l.id,kind:'lesson',title:l.title,item:l,xp:20}));
+ for(let k=0;k<cards.length;k+=4)ex.push({id:b.id+':C:'+k/4,kind:'cards',title:`Hafalan ${k/4+1}`,cards:cards.slice(k,k+4),xp:15});
+ if(cards.length>=3)ex.push({id:b.id+':T',kind:'test',title:'Ujian bab',cards,xp:40});
+ return{bab:b,bi,ex,notes:its.filter(i=>i.type==='note'||i.type==='link'),cards}}).filter(c=>c.ex.length)}
+const done=e=>!!S.prog[e.id];
+const chapDone=c=>c.ex.every(done);
+function unlocked(C,ci,ei){if(S.free)return true;for(let k=0;k<ci;k++)if(!chapDone(C[k]))return false;return ei===0||done(C[ci].ex[ei-1])}
+function nextEx(C){for(let ci=0;ci<C.length;ci++)for(let ei=0;ei<C[ci].ex.length;ei++)if(!done(C[ci].ex[ei])&&unlocked(C,ci,ei))return[ci,ei];return null}
+
+/* ===== render ===== */
+const VIEWS=[['belajar','Belajar'],['latihan','Latihan'],['ujian','Ujian'],['bikin','Bikin'],['pustaka','Pustaka'],['profil','Profil']];
+const cur=()=>{const h=location.hash.slice(1);return VIEWS.some(v=>v[0]===h)?h:'belajar'};
+function go(v){if(location.hash.slice(1)===v)render();else location.hash=v;scrollTo(0,0)}
+addEventListener('hashchange',()=>{if(SC==='game'){if(cur()!=='belajar')EX=null;render();scrollTo(0,0)}});
+function render(){$('#bottom').innerHTML='';
+ if(SC!=='game'||!S){$('#top').innerHTML=`<div class="topin"><span class="logo">${sprite(SPR.coin,null,3)}<span>Quest Belajar</span></span></div>`;$('#view').innerHTML=TS[SC]();if(TS[SC+'After'])TS[SC+'After']();return}
+ daily();const h=S.hero,v=cur();
+ $('#top').innerHTML=`<div class="topin"><a class="logo" href="#belajar">${sprite(SPR.coin,null,3)}<span>Quest Belajar</span></a>
+  <nav class="nav" aria-label="Menu">${VIEWS.map(([k,n])=>`<a href="#${k}" class="${k===v?'cur':''}" ${k===v?'aria-current="page"':''}>${sprite(SPR['i_'+k],null,2)}${n}${k==='profil'&&h.sp?` <span class="gold">+${h.sp}</span>`:''}</a>`).join('')}</nav>
+  <div class="me"><span class="mute" title="Streak">🔥${h.streak}</span><button class="sm" data-act="totitle" title="Ganti karakter">${sprite(SPR.hero,heroPal(h.look),2)} Lv ${h.lv}</button></div></div>`;
+ $('#view').innerHTML=V[v]();if(V[v+'After'])V[v+'After']()}
+
+/* ===== title screens ===== */
+const TS={};let CR=null;
+TS.title=()=>{const last=IDX.chars.find(c=>c.id===IDX.last)||IDX.chars[0];
+ return`<div class="title">${scene('title',last?.color||'#3ad6c4',false)}<div class="in"><p class="px" style="font-size:18px;text-shadow:0 2px 0 #0008">Mulai petualangan belajarmu</p><div class="big">Quest<br>Belajar</div>
+ <p style="margin-top:14px;font-weight:800;text-shadow:0 2px 6px #000">Satu karakter, satu ilmu. Belajar bab demi bab, kumpulin XP dan lencana.</p>
+ <div class="menu">${last?`<button class="cta" data-act="cont" data-id="${esc(last.id)}">Lanjutkan<br><span style="font:700 13px Nunito">${esc(last.name)} · ${esc(last.topic)}</span></button>`:''}
+ ${IDX.chars.length?`<button data-act="toselect">Pilih karakter (${IDX.chars.length})</button>`:''}<button class="${last?'':'cta'}" data-act="tocreate">Karakter baru</button></div></div></div>`};
+TS.select=()=>`<div class="row sp" style="margin-bottom:14px"><h1>Pilih karakter</h1><button data-act="totitle">Kembali</button></div>
+ <div class="g3">${IDX.chars.slice().sort((a,b)=>(b.last||0)-(a.last||0)).map(c=>`<div class="cc"><span class="ban" style="position:relative">${scene(c.id,c.color,false)}<span style="position:absolute;left:12px;bottom:6px">${sprite(SPR.hero,heroPal(c.look),5)}</span></span><span class="bd">
+  <h3>${esc(c.name)}</h3><span class="tag" style="color:${okColor(c.color)};margin:6px 0;display:inline-block">${esc(c.cls)} · Level ${+c.lv||1}</span><br><span class="mute">${esc(c.topic)}</span><br><span class="mute">Terakhir main ${c.last?new Date(c.last).toLocaleDateString('id-ID',{day:'numeric',month:'short'}):'-'}</span>
+  <span class="row" style="margin-top:10px"><button class="cta" data-act="cont" data-id="${esc(c.id)}">Main</button><button class="warn sm" data-act="chdel" data-id="${esc(c.id)}">Hapus</button></span></span></div>`).join('')}
+ <button class="ghost" data-act="tocreate" style="min-height:250px;font:700 20px 'Pixelify Sans';border-radius:12px">+ Karakter baru</button></div>`;
+TS.create=()=>{if(!CR)CR={name:'',look:{a:LOOK.a[0],h:LOOK.h[0],f:LOOK.f[0]},cls:'',topic:''};const pk=PK||[],sel=pk.find(p=>p.id===CR.cls);
+ const sw=(k,arr)=>`<div class="row" style="gap:8px">${arr.map(c=>`<button class="sw ${CR.look[k]===c?'on':''}" style="background:${c}" data-act="look" data-k="${k}" data-v="${c}" aria-label="Warna ${c}"></button>`).join('')}</div>`;
+ return`<div class="row sp" style="margin-bottom:14px"><h1>Bikin karakter</h1><button data-act="${IDX.chars.length?'toselect':'totitle'}">Kembali</button></div>
+ <div class="grid"><div><div class="card"><h2>1. Pilih kelas = kursus yang mau kamu tamatin</h2><p class="mute">Satu karakter fokus ke satu ilmu, dengan database materi sendiri.</p>
+  <div class="g2">${pk.map(p=>`<button class="cc ${CR.cls===p.id?'on':''}" data-act="pickcls" data-id="${esc(p.id)}"><span class="ban">${scene(p.id,p.color,false)}</span><span class="bd"><span class="tag">KURSUS · ${esc(p.cls)}</span><h3 style="margin:8px 0 4px">${esc(p.name)}</h3><span class="mute">${esc(p.desc)}</span><br><span class="mute">${+p.lessons||0} materi · ${+p.cards||0} kartu</span></span></button>`).join('')}
+   <button class="cc ${CR.cls==='custom'?'on':''}" data-act="pickcls" data-id="custom"><span class="ban">${scene('custom','#8e4fd6',true)}</span><span class="bd"><span class="tag">KURSUS · Penjelajah</span><h3 style="margin:8px 0 4px">Ilmu bebas</h3><span class="mute">Kamu yang nentuin topiknya. Mulai kosong, isi lewat menu Bikin atau impor.</span></span></button></div>
+  ${PK===null?'<p class="mute" style="margin-top:10px">Lagi buka daftar kursus...</p>':''}
+  ${CR.cls==='custom'?`<label for="cTopic">Mau belajar apa?</label><input id="cTopic" maxlength="80" value="${esc(CR.topic)}" placeholder="mis. Bahasa Jepang N5, Akuntansi dasar, Python">`:''}</div>
+ <div class="card"><h2>2. Penampilan</h2><label>Warna armor</label>${sw('a',LOOK.a)}<label>Helm / rambut</label>${sw('h',LOOK.h)}<label>Kulit</label>${sw('f',LOOK.f)}</div></div>
+ <div><div class="card"><div class="pedestal">${sprite(SPR.hero,heroPal(CR.look),14)}</div>
+  <label for="cName">3. Nama karakter</label><input id="cName" maxlength="24" value="${esc(CR.name)}" placeholder="mis. Sang Penjaga Jaringan">
+  <button class="cta" data-act="create" style="width:100%;margin-top:14px;font:700 19px 'Pixelify Sans';min-height:54px">Mulai petualangan</button>
+  <p class="mute" style="margin-top:10px">${sel?esc(sel.name)+'. ':''}Kursus nggak bisa diganti setelah karakter dibuat. Mau belajar ilmu lain? Bikin karakter baru.</p></div></div></div>`};
+TS.createAfter=()=>{const n=$('#cName'),t=$('#cTopic');n.oninput=()=>CR.name=n.value;if(t)t.oninput=()=>CR.topic=t.value};
+async function enter(id){$('#view').innerHTML='<div class="card"><h2>Memuat karakter...</h2></div>';const st=await loadChar(id);
+ if(!st){toast('Data karakter ini nggak ketemu');SC='select';render();return}S=st;SC='game';T=null;R=null;EX=null;M=M0();PF={t:'',ty:'',q:'',n:60};save();
+ if(location.hash.slice(1)!=='belajar')location.hash='belajar';render();scrollTo(0,0)}
+async function create(){const name=(CR.name||'').trim();if(!name)return toast('Kasih nama dulu karaktermu');if(!CR.cls)return toast('Pilih kursus dulu');
+ let cls,pack=null;if(CR.cls==='custom'){const t=(CR.topic||'').trim();if(!t)return toast('Tulis dulu mau belajar apa');cls={name:'Penjelajah',topic:t,color:'#8e4fd6',desc:'Kursus racikanmu sendiri. Tambah materi lewat menu Bikin.'}}
+ else{const p=PK.find(x=>x.id===CR.cls);cls={name:p.cls,topic:p.name,color:p.color,pack:p.id,desc:p.desc};try{pack=await fetchPack(p)}catch(e){return toast('Materi kursus ini gagal diambil, coba lagi')}}
+ S=newChar(name,Object.assign({},CR.look),cls);if(pack){const r=mergeItems(pack.items);S.cls.pver=+pack.version||1;log(`Masuk kursus ${cls.topic}: ${r.add} bahan`)}else log('Petualangan dimulai');
+ CR=null;SC='game';EX=null;save();saveIdx();location.hash='belajar';render();scrollTo(0,0);toast(`Selamat datang, ${name}!`)}
+
+/* ===== Belajar (course page) ===== */
+const V={};let EX=null;
+V.belajar=()=>EX?exView():courseView();
+function courseView(){const C=course(),nx=nextEx(C),all=C.flatMap(c=>c.ex),dn=all.filter(done).length,cxp=all.filter(done).reduce((a,e)=>a+e.xp,0),h=S.hero,pk=packOf();
+ const openCi=nx?nx[0]:0;
+ return`${hasUpd()?`<div class="banner"><span><b>Materi kursus di-update ke versi ${+pk.version}.</b> Bahan baru masuk, progresmu tetap aman.</span><button class="cta" data-act="pupd">Update sekarang</button></div>`:''}
+ <section class="hero">${scene(S.cls.pack||S.id,S.cls.color,false)}<div class="shade"></div><div class="in"><span class="tag">KURSUS</span> <span class="tag">Kelas ${esc(S.cls.name)}</span>
+  <h1>${esc(S.cls.topic)}</h1><p>${esc(S.cls.desc||pk?.desc||'Kursus racikanmu sendiri.')}</p>
+  <div class="row" style="margin-top:16px">${all.length?`<button class="cta" data-act="${nx?'exopen':'none'}" ${nx?`data-ci="${nx[0]}" data-ei="${nx[1]}"`:'disabled'}>${!dn?'Mulai belajar':nx?'Lanjut belajar':'Kursus tamat!'}</button>`:`<a class="btn cta" href="#bikin">Tambah materi pertama</a>`}
+  <span class="mute" style="color:#dfe3ff;font-weight:700">${C.length} bab · ${all.length} latihan · ${dn} selesai</span></div></div></section>
+ <div class="grid"><div>${C.length?C.map((c,ci)=>{const cd=chapDone(c),lk=!unlocked(C,ci,0);
+  return`<details class="chap" ${ci===openCi?'open':''}><summary><span class="num ${cd?'ok':''}">${cd?'✓':ci+1}</span><h3>${esc(c.bab.name)}</h3>${lk?'<span class="tag">Terkunci</span>':`<span class="mute">${c.ex.filter(done).length}/${c.ex.length}</span>`}<span class="chev">▾</span></summary>
+  <div class="exl"><p class="mute" style="margin:8px 0 4px">${c.ex.filter(e=>e.kind==='lesson').length} materi · ${c.cards.length} kartu · lencana kalau lulus ujian bab</p>
+  ${c.ex.map((e,ei)=>{const ok=done(e),ul=unlocked(C,ci,ei);return`<div class="exr"><span class="mute">${e.kind==='test'?'Ujian':e.kind==='lesson'?'Materi '+(ei+1):'Latihan '+(ei+1)}</span><span>${ul||ok?esc(e.title)+(e.item&&e.item.upd&&e.item.upd>=addDays(-14)?' <span class="tag" style="color:var(--gold)">diperbarui</span>':''):'<span class="mute">Selesaikan sebelumnya untuk membuka</span>'} <span class="mute">· ${e.xp} XP</span></span>
+   ${ok?`<button class="sm" data-act="exopen" data-ci="${ci}" data-ei="${ei}">✓ Ulangi</button>`:ul?`<button class="sm ${nx&&nx[0]===ci&&nx[1]===ei?'go':''}" data-act="exopen" data-ci="${ci}" data-ei="${ei}">Mulai</button>`:'<button class="sm lockd" disabled>???</button>'}</div>`}).join('')}
+  ${c.notes.length?`<p class="mute" style="margin:10px 0 4px">Catatan & link: ${c.notes.map(n=>esc(n.title)).join(' · ')}</p>`:''}</div></details>`}).join('')
+  :`<div class="card"><h2>Kursus ini masih kosong</h2><p class="mute">Bab dan latihan dibikin otomatis dari isi Pustaka: tiap materi jadi satu latihan baca, tiap 4 kartu jadi satu latihan hafalan, dan ada ujian di akhir bab.</p><a class="btn cta" href="#bikin">Tambah materi</a></div>`}</div>
+ <aside><div class="card"><div class="row" style="gap:14px;flex-wrap:nowrap">${sprite(SPR.hero,heroPal(h.look),5)}<div style="flex:1"><h3>${esc(h.name)}</h3><span class="mute">Level ${h.lv} · ${title(h.lv)}</span><div style="margin-top:6px">${bar('xp',h.xp,need(h.lv))}</div><span class="mute">${h.xp}/${need(h.lv)} XP</span></div></div></div>
+  <div class="card"><h3 style="margin-bottom:12px">Progres kursus</h3>
+   <div class="row sp"><span>Latihan</span><span class="mute">${dn} / ${all.length}</span></div>${bar('sx',dn,all.length)}
+   <div class="row sp" style="margin-top:10px"><span>Bab tamat</span><span class="mute">${C.filter(chapDone).length} / ${C.length}</span></div>${bar('xp',C.filter(chapDone).length,C.length)}
+   <div class="row sp" style="margin-top:10px"><span>XP kursus</span><span class="mute">${cxp} / ${all.reduce((a,e)=>a+e.xp,0)}</span></div>${bar('gx',cxp,all.reduce((a,e)=>a+e.xp,0))}</div>
+  <div class="card"><h3 style="margin-bottom:12px">Lencana kursus</h3><div class="bdg">${C.map((c,ci)=>{const t=c.ex.find(e=>e.kind==='test'),got=t?done(t):chapDone(c);return`<div title="${esc(c.bab.name)}">${got?sprite(SPR.badge,{a:BCOL[ci%8],c:mix(BCOL[ci%8],'#ffffff',.5)},5):sprite(SPR.badge,{a:'#2a2f55',c:'#363c6b',w:'#454b80',r:'#2a2f55'},5)}<span>${got?esc(c.bab.name):'???'}</span></div>`}).join('')||'<span class="mute">Belum ada bab.</span>'}</div></div>
+  <div class="card"><h3 style="margin-bottom:6px">Quest harian</h3>${DQ.map(q=>{const n=Math.min(S.daily[q.k]||0,q.max),c=S.daily.claimed.includes(q.id);return`<div class="li"><span>${q.t}<br><span class="mute">${n}/${q.max} · +${q.x} XP</span></span><button class="sm ${n>=q.max&&!c?'cta':''}" data-act="claim" data-id="${q.id}" ${n<q.max||c?'disabled':''}>${c?'✓':'Klaim'}</button></div>`}).join('')}</div></aside></div>`}
+function mkQ(c,pool){const ans=[...new Set(pool.filter(x=>x.a!==c.a).map(x=>x.a))];if(ans.length<3)return null;const o=shuffle([c.a,...shuffle(ans).slice(0,3)]);return{q:c.q,o,a:o.indexOf(c.a),x:'Jawaban: '+c.a,iid:c.id}}
+function openEx(ci,ei){const C=course(),c=C[ci],e=c&&c.ex[ei];if(!e)return;if(!unlocked(C,ci,ei)&&!done(e))return toast('Selesaikan latihan sebelumnya dulu');
+ const all=S.items.filter(i=>i.type==='card'),pool=new Set(c.cards.map(x=>x.a)).size>=4?c.cards:all;
+ const src=e.kind==='lesson'?shuffle(c.cards).slice(0,3):e.kind==='cards'?shuffle(e.cards):shuffle(c.cards).slice(0,10);
+ EX={ci,ei,id:e.id,qs:src.map(x=>mkQ(x,pool)).filter(Boolean),pick:{},sub:false,pass:false};if(e.kind==='lesson'){e.item.reads=(e.item.reads||0)}
+ if(location.hash.slice(1)!=='belajar')location.hash='belajar';render();scrollTo(0,0)}
+function exView(){const C=course(),c=C[EX.ci],e=c&&c.ex[EX.ei];if(!e){EX=null;return courseView()}const q=EX.qs,dn=c.ex.filter(done).length;
+ const need2=q.length?(e.kind==='test'?Math.ceil(q.length*.7):e.kind==='cards'?Math.max(1,q.length-1):Math.ceil(q.length*2/3)):0;EX.need=need2;
+ const left=e.kind==='lesson'?`<span class="mute">Materi · ${esc(c.bab.name)}</span><h1 style="font-size:clamp(26px,4vw,36px);margin:8px 0 16px">${esc(e.title)}</h1><div class="reader">${md(e.item.body)}</div>`
+  :e.kind==='cards'?`<span class="mute">Hafalan · ${esc(c.bab.name)}</span><h1 style="font-size:clamp(26px,4vw,36px);margin:8px 0 10px">${esc(e.title)}</h1><p class="mute">Pelajari ${e.cards.length} kartu ini dulu, terus jawab tantangannya di sebelah.</p>${e.cards.map(k=>`<div class="flashc"><div>${esc(k.q)}</div><div>${esc(k.a)}</div></div>`).join('')}`
+  :`<span class="mute">Ujian bab · ${esc(c.bab.name)}</span><h1 style="font-size:clamp(26px,4vw,36px);margin:8px 0 10px">Ujian bab: ${esc(c.bab.name)}</h1><p>${q.length} soal dari semua kartu di bab ini. Lulus kalau benar minimal ${need2} soal, dan kamu dapat lencana bab.</p>${sprite(SPR.badge,{a:BCOL[EX.ci%8],c:mix(BCOL[EX.ci%8],'#ffffff',.5)},10)}<p class="mute" style="margin-top:12px">Belum pede? Ulangi latihan hafalannya dulu, atau drill kartu di menu Latihan.</p>`;
+ const right=q.length?`<h2>Tantangan</h2><p class="mute">Benar minimal ${need2} dari ${q.length} buat lulus.</p>${q.map((x,qi)=>`<div class="mc"><div class="q">${qi+1}. ${esc(x.q)}</div><div class="opts">${x.o.map((o,oi)=>{const cls=EX.sub?(oi===x.a?'ok':EX.pick[qi]===oi?'no':''):EX.pick[qi]===oi?'sel':'';return`<button class="opt ${cls}" data-act="pick" data-q="${qi}" data-o="${oi}" ${EX.sub?'disabled':''}><b>${'ABCD'[oi]}</b><span>${esc(o)}</span></button>`}).join('')}</div></div>`).join('')}
+  ${EX.sub?`<div class="exp"><b>${EX.pass?`Lulus! ${EX.score}/${q.length} benar${EX.gain?` · +${EX.gain} XP`:''}`:`Belum lulus (${EX.score}/${q.length}). Baca lagi materinya, terus coba lagi.`}</b></div><div class="row" style="margin-top:12px">${EX.pass?'':`<button class="cta" data-act="exretry">Coba lagi</button>`}</div>`
+   :`<button class="go" data-act="exsubmit" style="width:100%" ${Object.keys(EX.pick).length<q.length?'disabled':''}>Kirim jawaban</button>`}`
+  :`<h2>Tantangan</h2><p class="mute">Bab ini belum punya cukup kartu buat bikin soal. Tandai selesai kalau udah paham materinya.</p>${done(e)?'<p class="exp">Udah selesai.</p>':`<button class="go" data-act="exmark">Tandai selesai (+${e.xp} XP)</button>`}`;
+ const C2=C,nxt=EX.ei+1<c.ex.length?[EX.ci,EX.ei+1]:EX.ci+1<C2.length?[EX.ci+1,0]:null,canN=nxt&&(done(e)||EX.pass)&&(unlocked(C2,nxt[0],nxt[1])||done(C2[nxt[0]].ex[nxt[1]]));
+ setTimeout(()=>{$('#bottom').innerHTML=`<div class="bottom"><div class="in"><button class="sm" data-act="exclose" aria-label="Kembali ke daftar bab">☰</button><div style="flex:1;min-width:0"><b>${esc(e.title)}</b><br><span class="mute">${esc(c.bab.name)} · ${EX.ei+1}/${c.ex.length} · <span class="gold">${e.xp} XP</span></span></div>
+  <button data-act="exprev" ${EX.ei===0&&EX.ci===0?'disabled':''}>Back</button><button class="${canN?'cta':''}" data-act="exnext" ${canN?'':'disabled'}>${nxt?'Next':'Selesai'}</button></div></div>`},0);
+ return`<div class="row sp" style="margin-bottom:10px"><span class="mute">${esc(S.cls.topic)} / <b style="color:var(--ink)">${esc(c.bab.name)}</b></span><div style="width:min(260px,50%)">${bar('xp',dn,c.ex.length)}</div></div>
+ <div class="exw"><section>${left}</section><section>${right}</section></div>`}
+function exSubmit(){const C=course(),c=C[EX.ci],e=c.ex[EX.ei];let sc=0;
+ EX.qs.forEach((x,qi)=>{if(EX.pick[qi]===x.a)sc++;else{const it=S.items.find(i=>i.id===x.iid);if(it)it.srs=Object.assign({},it.srs||{},{due:today(),reps:0,iv:0})}});
+ S.stats.answered+=EX.qs.length;S.stats.correct+=sc;EX.sub=true;EX.score=sc;EX.pass=sc>=EX.need;EX.gain=0;
+ if(EX.pass&&!done(e)){S.prog[e.id]={at:today(),score:sc};EX.gain=award(e.xp,'train',c.bab.id);S.daily.course++;if(e.kind==='lesson'){e.item.reads=(e.item.reads||0)+1;e.item.lastRead=today();S.stats.read++}
+  log(`Lulus ${e.title} · ${c.bab.name}`);if(e.kind==='test'){toast(`Lencana didapat: ${c.bab.name}!`);log(`Lencana ${c.bab.name}`)}else if(chapDone(c))toast('Bab tamat!')}
+ save();render()}
+
+/* --- Latihan (Training) --- */
+let T=null;
+V.latihan=()=>{if(T&&T.mode==='drill')return drillView();
+ const f=S.pref.tf&&bab(S.pref.tf)?S.pref.tf:'',its=S.items.filter(i=>!f||i.tid===f),due=its.filter(isDue),nw=due.filter(i=>!i.srs).length;
+ return`<div class="row sp" style="margin-bottom:12px"><h1>Latihan</h1><select id="tF" style="width:auto">${babOpts(f,1)}</select></div>
+ <div class="grid"><div class="card"><div class="row" style="gap:16px;align-items:flex-end;flex-wrap:nowrap">${sprite(SPR.dummy,null,7)}<div style="flex:1"><h2>Drill kartu harian</h2><p class="mute">Spaced repetition: kartu yang gampang muncul lagi beberapa hari kemudian, yang lupa diulang hari ini. Ini tempat grinding XP setiap hari.</p></div></div>
+  <div class="g3" style="margin:12px 0"><div><div class="huge" style="font-size:40px">${due.length-nw}</div><span class="mute">jatuh tempo</span></div><div><div class="huge" style="font-size:40px;color:var(--xp)">${nw}</div><span class="mute">kartu baru</span></div><div><div class="huge" style="font-size:40px;color:var(--mute)">${its.filter(i=>i.type==='card').length}</div><span class="mute">total kartu</span></div></div>
+  <button class="cta" data-act="drill" ${due.length?'':'disabled'}>Mulai drill (${Math.min(due.length,30)} kartu)</button>${due.length?'':'<p class="mute" style="margin-top:8px">Semua kartu udah dilatih. Balik lagi besok.</p>'}</div>
+ <aside class="card"><h3>Kenapa drill?</h3><p class="mute">Kursus ngajarin sekali; drill bikin nempel. Kartu yang salah di kursus atau ujian otomatis masuk antrean drill hari ini.</p></aside></div>`};
+V.latihanAfter=()=>{const f=$('#tF');if(f)f.onchange=()=>{S.pref.tf=f.value;save();render()}};
+function nextSrs(o,r){const s=Object.assign({iv:0,ef:2.5,reps:0},o);
+ if(r===0){s.reps=0;s.iv=0;s.ef=Math.max(1.3,s.ef-.2)}
+ else{if(r===1){s.iv=Math.max(1,Math.round((s.iv||1)*1.2));s.ef=Math.max(1.3,s.ef-.15)}
+  else if(r===2)s.iv=s.reps===0?1:s.reps===1?3:Math.round(Math.max(1,s.iv)*s.ef);
+  else{s.iv=s.reps===0?3:Math.round(Math.max(1,s.iv)*s.ef*1.3);s.ef+=.15}s.reps++}
+ s.due=addDays(s.iv);return s}
+const ivTxt=n=>n===0?'hari ini':n===1?'besok':n<30?n+' hari':Math.round(n/30)+' bln';
+function drillView(){const c=T.q[0];if(!c)return`<div class="card" style="text-align:center"><h2>Drill selesai!</h2><div class="huge">+${T.xp} XP</div><p>${T.done} kartu dilatih · combo terbaik ${T.bestC}</p><div class="row" style="justify-content:center"><button class="cta" data-act="tback">Balik</button><a class="btn" href="#ujian">Uji di Ujian</a></div></div>`;
+ return`<div class="card"><div class="row sp"><h3>${esc(babName(c.tid))}</h3><span class="mute">Sisa ${T.q.length} · combo ${T.combo} · +${T.xp} XP</span></div>
+ <div class="flash" style="margin-top:12px"><div><p class="qtext">${esc(c.q)}</p>${T.show?`<div class="exp" style="text-align:left;font-size:18px">${esc(c.a)}</div>`:''}</div></div>
+ <div class="row" style="margin-top:12px;justify-content:center">${T.show?['Lupa','Susah','Bisa','Gampang'].map((n,r)=>`<button class="${r?r>1?'go':'':'warn'}" data-act="rate" data-r="${r}" style="flex-direction:column;gap:0">${r+1}. ${n}<span style="font-size:12px;opacity:.8">${ivTxt(nextSrs(c.srs,r).iv)}</span></button>`).join(''):`<button class="cta" data-act="reveal">Lihat jawaban (Spasi)</button>`}</div>
+ <div class="row sp" style="margin-top:12px"><span class="mute">Jujur aja nilainya, itu yang bikin jadwal ulangnya pas.</span><button class="sm" data-act="tback">Udahan</button></div></div>`}
+
+/* --- Bikin (Gathering + Mining) --- */
+const M0=()=>({files:[],src:'',instr:'',busy:false,prog:'',res:null,err:''});
+let GT='card',BT='upload',M=M0(),IMG_OK=false;
+V.bikin=()=>`<div class="row sp" style="margin-bottom:12px"><h1>Bikin materi</h1><div class="seg"><button class="${BT==='upload'?'on':''}" data-act="bt" data-id="upload">Upload & AI</button><button class="${BT==='gather'?'on':''}" data-act="bt" data-id="gather">Tulis sendiri</button></div></div>${BT==='gather'?gatherView():mineView()}`;
+V.bikinAfter=()=>{if(BT!=='upload')return;const f=$('#mFile'),d=$('#drop'),s=$('#mSrc'),n=$('#mIns');
+ f.onchange=()=>{addFiles([...f.files]);f.value=''};s.oninput=()=>M.src=s.value;n.oninput=()=>M.instr=n.value;
+ d.ondragover=e=>{e.preventDefault();d.classList.add('over')};d.ondragleave=()=>d.classList.remove('over');d.ondrop=e=>{e.preventDefault();d.classList.remove('over');addFiles([...e.dataTransfer.files])}};
+function gatherView(){const td=S.items.filter(i=>i.created===today()&&!i.pid).slice(-10).reverse();
+ const F={card:`<label for="gQ">Pertanyaan / sisi depan</label><input id="gQ" required maxlength="300"><label for="gA">Jawaban / sisi belakang</label><input id="gA" required maxlength="300">`,
+ bulk:`<label for="gB">Satu kartu per baris: <code>pertanyaan | jawaban</code></label><textarea id="gB" required placeholder="水 | air (mizu)&#10;火 | api (hi)"></textarea>`,
+ note:`<label for="gTi">Judul</label><input id="gTi" required maxlength="120"><label for="gBo">Isi catatan</label><textarea id="gBo" required></textarea>`,
+ lesson:`<label for="gTi">Judul materi</label><input id="gTi" required maxlength="120"><label for="gBo">Isi materi (baris kosong = paragraf baru, "- " = poin)</label><textarea id="gBo" required style="min-height:200px"></textarea>`,
+ link:`<label for="gTi">Judul</label><input id="gTi" required maxlength="120"><label for="gU">URL</label><input id="gU" type="url" required placeholder="https://"><label for="gBo">Catatan (opsional)</label><textarea id="gBo" style="min-height:70px"></textarea>`};
+ return`<div class="grid"><div class="card"><p class="mute">Semua yang kamu tulis masuk ke kursus: materi jadi latihan baca, tiap 4 kartu jadi latihan hafalan. Tiap bahan ngasih XP.</p>
+ <form id="gForm">${babField('g')}<label>Jenis bahan</label><div class="seg">${[['card','Kartu'],['bulk','Kartu massal'],['lesson','Materi'],['note','Catatan'],['link','Link']].map(([k,n])=>`<button type="button" class="sm ${GT===k?'on':''}" data-act="gtype" data-id="${k}">${n}</button>`).join('')}</div>
+ ${F[GT]}<div class="row" style="margin-top:12px"><button class="cta">Simpan</button></div></form></div>
+ <aside class="card"><h3>Dibikin hari ini</h3><p class="mute">${S.daily.gather} bahan</p>${td.map(i=>`<div class="li"><span><span class="tag t-${i.type}">${TN[i.type]}</span> ${esc(itTitle(i))}</span></div>`).join('')||'<p class="mute">Belum ada.</p>'}</aside></div>`}
+function mineView(){const r=M.res,ok=M.files.some(f=>!f.bad&&f.text!=null&&!f.loading)||M.src.trim();
+ return`<div class="grid"><div><div class="card"><h2>Upload bahan, AI yang ngolah</h2><p class="mute">Upload modul, slide, catatan, atau foto papan tulis. AI baca isinya, bandingin sama kursus kamu, terus bikin materi baru (lengkap dengan visual) dan kartu. Kalau isinya ternyata memperbarui materi lama, AI nandain sebagai update.</p>
+ <label class="drop" id="drop">${sprite(SPR.i_bikin,null,6)}<b class="px" style="font-size:18px">Taruh file di sini atau klik buat pilih</b><span class="mute">PDF, Word (.docx), PowerPoint (.pptx), TXT/MD/CSV/HTML${IMG_OK?', gambar (foto catatan/slide)':''}</span>
+  <input id="mFile" type="file" multiple accept=".pdf,.docx,.pptx,.txt,.md,.csv,.json,.html,.htm,.srt,.vtt${IMG_OK?',image/*':''}" class="hide"></label>
+ ${M.files.map(f=>`<div class="li"><span><span class="tag">${esc(f.kind.toUpperCase())}</span> <b>${esc(f.name)}</b><br><span class="mute" style="${f.bad?'color:var(--hp)':''}">${esc(f.status)}</span></span><button class="sm" data-act="mrm" data-id="${f.id}" aria-label="Hapus file">✕</button></div>`).join('')}
+ <details style="margin-top:12px" ${M.src?'open':''}><summary class="px" style="cursor:pointer">Atau tempel teks</summary><textarea id="mSrc" style="min-height:150px;margin-top:8px" placeholder="Tempel teks di sini...">${esc(M.src)}</textarea></details>
+ <label for="mIns">Instruksi tambahan (opsional)</label><input id="mIns" maxlength="300" value="${esc(M.instr)}" placeholder="mis. fokus ke konfigurasi, masukin ke bab Routing">
+ <div class="row" style="margin-top:14px"><button class="cta" data-act="analyze" ${M.busy||!sample?'disabled':''}>${M.busy?'Lagi menganalisis...':'Analisis & bikin materi'}</button></div>
+ <p class="mute" id="mProg" style="margin-top:8px">${esc(M.prog)}</p>
+ ${sample?'':'<p class="note">Analisis AI cuma jalan kalau halaman ini dibuka di Claude. Sementara itu, pakai Tulis sendiri.</p>'}
+ ${M.err?`<p class="note" style="border-color:var(--hp)">${esc(M.err)}</p>`:''}</div></div>
+ <div class="card"><h3>Hasil analisis</h3>${r?`<p class="mute">${esc(r.summary.filter(Boolean).join(' '))}</p><p class="note">Cek dulu sebelum disimpan. Hasil AI bisa salah; semua teksnya bisa kamu edit.</p>
+  ${r.babs.map((g,gi)=>`<div style="border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0"><div class="row sp"><h3>${esc(g.bab)}</h3><span class="tag" style="color:${g.isNew?'var(--xp)':'var(--mute)'}">${g.isNew?'Bab baru':'Bab yang udah ada'}</span></div>
+   ${g.lessons.map((l,li)=>`<div style="margin-top:10px"><label style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" data-ml="${gi}:${li}" checked> ${l.upd?`<span class="tag" style="color:var(--gold)">Update: ${esc(l.updTitle)}</span>`:'<span class="tag" style="color:var(--xp)">Materi baru</span>'}</label>
+    <input data-mlt="${gi}:${li}" value="${esc(l.title)}" style="margin-top:6px" ${l.upd?'disabled':''}>
+    <details><summary class="mute" style="cursor:pointer;margin-top:6px">Pratinjau</summary><div class="reader" style="font-size:15px">${md(l.body)}</div></details>
+    <details><summary class="mute" style="cursor:pointer">Edit teks</summary><textarea data-mlb="${gi}:${li}" style="min-height:160px">${esc(l.body)}</textarea></details></div>`).join('')}
+   ${g.cards.length?`<p class="mute" style="margin:12px 0 6px">Kartu (${g.cards.length})</p>${g.cards.map((c,ci)=>`<div class="row" style="margin-bottom:6px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" data-mc="${gi}:${ci}" checked aria-label="Simpan kartu"><div style="flex:1"><input data-mq="${gi}:${ci}" value="${esc(c.q)}"><input data-ma="${gi}:${ci}" value="${esc(c.a)}" style="margin-top:4px;color:var(--xp)"></div></div>`).join('')}`:''}</div>`).join('')}
+  <div class="row"><button class="cta" data-act="msave">Simpan ke kursus</button><button data-act="mclear">Buang</button></div>`:'<p class="mute">Belum ada hasil. Materi dan kartu dari file kamu bakal muncul di sini buat dicek dulu.</p>'}</div></div>`}
+async function ai(p,imgs){if(!sample)throw{message:'AI belum tersedia di tampilan ini'};const o={modelTier:'default'};if(imgs&&imgs.length)o.images=imgs;let v;
+ try{v=await sample.json(p,o)}catch(e){if(e&&e.code)throw e;const r=await sample(p,o);const m=r.text.match(/[\[{][\s\S]*[\]}]/);v=JSON.parse(m?m[0]:r.text)}return v}
+const LIBS={},PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/',JSZIPU='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+function loadLib(src){return LIBS[src]||(LIBS[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{delete LIBS[src];no(new Error('Gagal memuat pembaca file, cek koneksi'))};document.head.appendChild(s)}))}
+function showProg(){const p=$('#mProg');if(p)p.textContent=M.prog}
+async function readPdf(f){await loadLib(PDFJS+'pdf.min.js');await loadLib(PDFJS+'pdf.worker.min.js');const lib=window.pdfjsLib;lib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';
+ const doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise,N=Math.min(doc.numPages,150);let t='';
+ for(let i=1;i<=N;i++){const c=await(await doc.getPage(i)).getTextContent();t+=c.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join('')+'\n\n';M.prog=`Membaca ${f.name}: halaman ${i}/${N}`;showProg()}
+ const imgs=[];if(t.replace(/\s/g,'').length<N*40&&IMG_OK)for(let i=1;i<=Math.min(N,6);i++){const pg=await doc.getPage(i),vp=pg.getViewport({scale:1.4}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;
+  await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;imgs.push(await new Promise(r=>cv.toBlob(r,'image/jpeg',.85)))}
+ return{text:t,imgs,pages:N}}
+async function readOffice(f,kind){await loadLib(JSZIPU);const z=await JSZip.loadAsync(await f.arrayBuffer()),P=new DOMParser(),txt=(d,p,t)=>[...d.getElementsByTagName(p)].map(x=>[...x.getElementsByTagName(t)].map(y=>y.textContent).join('')).filter(Boolean).join('\n');
+ if(kind==='docx'){const x=await z.file('word/document.xml')?.async('string');if(!x)throw new Error('Isi dokumen nggak ketemu');return txt(P.parseFromString(x,'application/xml'),'w:p','w:t')}
+ const sl=Object.keys(z.files).filter(n=>/^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((a,b)=>+a.match(/\d+/)[0]-+b.match(/\d+/)[0]);let out='';
+ for(const[i,n]of sl.entries())out+=`--- Slide ${i+1} ---\n`+txt(P.parseFromString(await z.file(n).async('string'),'application/xml'),'a:p','a:t')+'\n\n';return out}
+async function addFiles(fl){for(const f of fl){const ext=(f.name.split('.').pop()||'').toLowerCase(),e={id:uid(),name:f.name,kind:ext||'file',text:'',imgs:[],status:'Membaca...',loading:true};M.files.push(e);render();
+ try{if(f.size>40e6)throw new Error('File lebih dari 40 MB');
+  if(ext==='pdf'){const r=await readPdf(f);e.text=r.text;e.imgs=r.imgs;e.status=`${r.pages} halaman · ${e.text.trim().length.toLocaleString('id-ID')} karakter${r.imgs.length?' · hasil scan, dibaca AI sebagai gambar':''}`}
+  else if(ext==='docx'||ext==='pptx'){e.text=await readOffice(f,ext);e.status=e.text.length.toLocaleString('id-ID')+' karakter'}
+  else if(/^image\//.test(f.type)){if(!IMG_OK)throw new Error('Baca gambar butuh AI yang aktif di Claude');e.kind='gambar';e.imgs=[f];e.status='Gambar, dibaca AI langsung'}
+  else if(/^(txt|md|csv|json|html?|srt|vtt|log|xml)$/.test(ext)||(f.type||'').startsWith('text/')){let t=await f.text();if(/^html?$/.test(ext))t=new DOMParser().parseFromString(t,'text/html').body.textContent||'';e.text=t;e.status=t.length.toLocaleString('id-ID')+' karakter'}
+  else if(/^(doc|ppt|xls|xlsx)$/.test(ext))throw new Error('Format ini belum bisa dibaca. Simpan ulang sebagai .docx, .pptx, .pdf, atau .csv');
+  else throw new Error('Format file belum didukung');
+  e.text=e.text.slice(0,150000);if(!e.text.trim()&&!e.imgs.length)throw new Error('Isinya kosong atau cuma gambar hasil scan')}
+ catch(err){e.status='Gagal: '+(err.message||'file nggak kebaca');e.bad=true}
+ e.loading=false;M.prog='';if(cur()==='bikin')render()}}
+const NL2=String.fromCharCode(10,10);
+function chunks(t,n){const out=[];let c='';for(const p of t.split(/\n\s*\n/)){if((c+p).length>n&&c){out.push(c);c=''}c+=p.slice(0,n)+'\n\n'}if(c.trim())out.push(c);return out}
+function anPrompt(part){const struct=S.babs.map(b=>`- ${b.name}: ${S.items.filter(i=>i.tid===b.id&&i.type==='lesson').map(i=>i.title).join('; ')||'(belum ada materi)'}`).join('\n').slice(0,3500);
+ const qs=S.items.filter(i=>i.type==='card').map(i=>i.q).slice(-80).join(' | ').slice(0,2500);
+ return`Kamu desainer kursus untuk tools belajar. Ilmu kursus: "${S.cls.topic}".
+Struktur kursus sekarang (bab: judul materi):
+${struct||'(kursus masih kosong)'}
+Pertanyaan kartu yang sudah ada (jangan dibuat ulang): ${qs||'-'}
+${M.instr?'Instruksi pengguna: '+M.instr:''}
+Analisis ${part.imgs?'GAMBAR terlampir':'DOKUMEN'} "${part.name}" lalu ubah jadi bahan kursus.
+${part.text?`DOKUMEN:\n"""\n${part.text}\n"""`:''}
+Aturan:
+- Pakai HANYA informasi dari dokumen/gambar ini. Jangan mengarang fakta.
+- Kelompokkan ke bab. Pakai nama bab yang sudah ada (tulis persis) kalau isinya cocok; bikin bab baru kalau topiknya baru.
+- Kalau info di dokumen menambah atau merevisi materi yang sudah ada, isi "update_of" dengan judul materi lama itu persis, dan "body" HANYA berisi info baru/yang berubah. Kalau materi baru, "update_of" kosong.
+- Materi: 150-500 kata, runtut dan mudah dipahami, bahasa Indonesia (istilah teknis boleh tetap). Maksimal 3 materi.
+- Kartu: 4-10 per bab, jawaban maks 15 kata, satu konsep per kartu.
+${VGUIDE}
+Balas HANYA JSON: {"summary":"1 kalimat isi bagian ini","babs":[{"bab":"","lessons":[{"title":"","body":"","update_of":""}],"cards":[{"q":"","a":""}]}]}`}
+function mergeRes(v){if(!v||!Array.isArray(v.babs))return;M.res.summary.push(String(v.summary||''));const lc=s=>String(s||'').trim().toLowerCase();
+ const haveQ=new Set(S.items.filter(i=>i.type==='card').map(i=>lc(i.q)));M.res.babs.forEach(g=>g.cards.forEach(c=>haveQ.add(lc(c.q))));
+ v.babs.forEach(b=>{const name=String(b?.bab||'Umum').trim().slice(0,80)||'Umum';let g=M.res.babs.find(x=>lc(x.bab)===lc(name));
+  if(!g){g={bab:name,isNew:!S.babs.some(x=>lc(x.name)===lc(name)),lessons:[],cards:[]};M.res.babs.push(g)}
+  (Array.isArray(b.lessons)?b.lessons:[]).forEach(l=>{if(!l||!l.body)return;const old=l.update_of&&S.items.find(i=>i.type==='lesson'&&lc(i.title)===lc(l.update_of));
+   const title=String(l.title||l.update_of||'Materi').slice(0,120),same=g.lessons.find(x=>x.upd===(old?old.id:'')&&(old||lc(x.title)===lc(title)));
+   if(same){same.body+=NL2+String(l.body);return}g.lessons.push({title,body:String(l.body),upd:old?old.id:'',updTitle:old?old.title:''})});
+  (Array.isArray(b.cards)?b.cards:[]).forEach(c=>{if(!c||!c.q||!c.a||haveQ.has(lc(c.q)))return;haveQ.add(lc(c.q));g.cards.push({q:String(c.q),a:String(c.a)})})});
+ M.res.babs=M.res.babs.filter(g=>g.lessons.length||g.cards.length)}
+async function analyze(){if(M.busy)return;const parts=[];
+ M.files.filter(f=>!f.bad&&!f.loading).forEach(f=>{if(f.text.trim()){const cs=chunks(f.text,12000);cs.forEach((c,i)=>parts.push({name:f.name+(cs.length>1?` (bagian ${i+1}/${cs.length})`:''),text:c}))}
+  if(f.imgs.length&&IMG_OK)for(let i=0;i<f.imgs.length;i+=4)parts.push({name:f.name+' (gambar)',text:'',imgs:f.imgs.slice(i,i+4)})});
+ if(M.src.trim())chunks(M.src,12000).forEach((c,i)=>parts.push({name:'teks tempelan'+(i?` ${i+1}`:''),text:c}));
+ if(!parts.length)return toast('Upload file atau tempel teks dulu');const P=parts.slice(0,10);if(parts.length>10)toast(`Dokumennya panjang, yang dianalisis 10 dari ${parts.length} bagian dulu`);
+ M.busy=true;M.err='';M.res={summary:[],babs:[]};const me=S;render();
+ for(let i=0;i<P.length;i++){M.prog=`AI lagi menganalisis bagian ${i+1} dari ${P.length}: ${P[i].name}`;showProg();
+  try{mergeRes(await ai(anPrompt(P[i]),P[i].imgs))}catch(e){M.err=(e.code==='rate_limited'?'AI lagi sibuk, coba beberapa saat lagi. ':'')+`Bagian ${i+1} gagal: ${e.message||e.code||'error'}`;if(e.code)break}}
+ M.busy=false;M.prog='';if(!M.res.babs.length){if(!M.err)M.err='AI nggak nemu bahan yang bisa dijadiin materi.';M.res=null}
+ if(S===me&&SC==='game'&&cur()==='bikin')render()}
+function msave(){const r=M.res;if(!r)return;let nl=0,nu=0,nc=0,last='';const d=today();
+ r.babs.forEach((g,gi)=>{let b=null;const B=()=>b||(b=babByName(g.bab));
+  g.lessons.forEach((l,li)=>{if(!$(`[data-ml="${gi}:${li}"]`)?.checked)return;const bo=$(`[data-mlb="${gi}:${li}"]`).value.trim();if(!bo)return;const old=l.upd&&S.items.find(i=>i.id===l.upd);
+   if(old){old.body=(old.body||'').trimEnd()+`\n\n## Pembaruan ${d}\n\n`+bo;old.upd=d;last=old.tid;nu++}else{S.items.push({id:uid(),tid:B().id,type:'lesson',title:$(`[data-mlt="${gi}:${li}"]`).value.trim()||l.title,body:bo,created:d,reads:0,src:'upload'});last=B().id;nl++}});
+  g.cards.forEach((c,ci)=>{if(!$(`[data-mc="${gi}:${ci}"]`)?.checked)return;const q=$(`[data-mq="${gi}:${ci}"]`).value.trim(),a=$(`[data-ma="${gi}:${ci}"]`).value.trim();if(q&&a){S.items.push({id:uid(),tid:B().id,type:'card',q,a,created:d});last=B().id;nc++}})});
+ if(!nl&&!nu&&!nc)return toast('Nggak ada yang dipilih');S.stats.mine+=nl+nu+nc;S.daily.gather+=nl+nu+nc;const x=award(nl*12+nu*8+nc*3,'mine',last);
+ log(`Upload: ${nl} materi baru, ${nu} update, ${nc} kartu`);M=M0();save();render();toast(`Masuk kursus: ${nl} materi baru, ${nu} update, ${nc} kartu · +${x} XP`)}
+
+/* --- Ujian (Dungeon) --- */
+let R=null;
+const MON=['slime','bat','ghost','golem'],MNAME={slime:'Slime',bat:'Kelelawar',ghost:'Hantu',golem:'Golem'};
+function learned(tid){const C=course(),ids=new Set();
+ C.forEach(c=>{if(tid&&c.bab.id!==tid)return;c.ex.forEach(e=>{if(!done(e))return;if(e.kind==='lesson')ids.add(e.item.id);else e.cards.forEach(x=>ids.add(x.id))})});
+ S.items.forEach(i=>{if((!tid||i.tid===tid)&&((i.type==='card'&&i.srs)||(i.type==='lesson'&&i.reads)))ids.add(i.id)});
+ return S.items.filter(i=>ids.has(i.id))}
+V.ujian=()=>{if(R)return R.end?resultView():battleView();const P=S.pref,L=learned(''),lb=S.babs.filter(b=>L.some(i=>i.tid===b.id)),tid=P.dt&&lb.some(b=>b.id===P.dt)?P.dt:'';
+ const pool=learned(tid),cards=pool.filter(i=>i.type==='card');
+ if(!L.length)return`<div class="card" style="text-align:center;padding:40px 18px">${sprite(SPR.dragon,TIERPAL[4],6)}<h1 style="font-size:32px;margin-top:14px">Gerbang dungeon masih tertutup</h1><p class="mute" style="max-width:52ch;margin:10px auto 16px">Soal ujian cuma diambil dari materi yang udah kamu selesaikan, biar adil. Tamatkan beberapa latihan di Belajar dulu, nanti gerbangnya kebuka.</p><a class="btn cta" href="#belajar">Ke halaman kursus</a></div>`;
+ return`<div class="grid"><div class="card"><div class="row" style="gap:14px;flex-wrap:nowrap">${sprite(SPR.dragon,TIERPAL[4],4)}<div><h1 style="font-size:32px">Dungeon Ujian</h1><p class="mute" style="margin:6px 0 0">Ujian dari materi yang udah kamu selesaikan aja. Satu soal = satu monster, soal terakhir bos. Lulus kalau minimal 70%.</p></div></div>
+ <form id="dForm"><div class="g2"><div><label for="dT">Cakupan</label><select id="dT"><option value="">Semua yang udah dipelajari</option>${lb.map(b=>`<option value="${b.id}" ${b.id===tid?'selected':''}>${esc(b.name)}</option>`).join('')}</select></div>
+ <div><label for="dN">Jumlah soal</label><select id="dN"><option>5</option><option selected>10</option><option>20</option></select></div></div>
+ <label for="dSrc">Sumber soal</label><select id="dSrc"><option value="cards">Kartu yang udah dipelajari (${cards.length})</option><option value="ailib" ${sample?'':'disabled'}>AI bikin soal baru dari materi yang udah dipelajari</option></select>
+ <p class="mute" style="margin-top:8px">Cakupan ini: ${pool.filter(i=>i.type==='lesson').length} materi dan ${cards.length} kartu yang udah kamu selesaikan.${sample?'':' Mode AI cuma jalan kalau halaman ini dibuka di Claude.'}</p>
+ <div class="row" style="margin-top:10px"><button class="cta">Masuk dungeon</button><span class="mute">Potion ${S.hero.potion} · Scroll ${S.hero.scroll}${perk('eye')?' (+1 dari perk)':''}</span></div></form></div>
+ <aside class="card"><h3>Riwayat ujian</h3>${S.exams.slice(0,10).map(e=>`<div class="li"><span><b class="px" style="color:var(--gold);font-size:22px">${esc(e.rank)}</b> ${esc(e.name)}<br><span class="mute">${e.score}% · ${e.c}/${e.n} benar · ${esc(e.d)}</span></span><span class="tag">${e.score>=70?'Lulus':'Gagal'}</span></div>`).join('')||'<p class="mute">Belum pernah masuk dungeon.</p>'}</aside></div>`};
+V.ujianAfter=()=>{const t=$('#dT');if(t)t.onchange=()=>{S.pref.dt=t.value;render()}};
+async function startExam(){const tid=$('#dT').value,src=$('#dSrc').value,n=+$('#dN').value,me=S;S.pref.dt=tid;
+ const pool=learned(tid),scope=tid?babName(tid):S.cls.topic+' (yang udah dipelajari)';let qs=[];
+ if(src==='cards'){const cards=pool.filter(i=>i.type==='card'),all=S.items.filter(i=>i.type==='card');
+  if(new Set(all.map(c=>c.a)).size<4)return toast('Butuh minimal 4 kartu dengan jawaban yang beda');
+  qs=shuffle(shuffle(cards).sort((a,b)=>((a.srs?.ef||2.5)-(b.srs?.ef||2.5))).slice(0,n)).map(c=>mkQ(c,all)).filter(Boolean);if(!qs.length)return toast('Belum ada kartu yang udah dipelajari di cakupan ini')}
+ R={name:scope,tid,n:src==='cards'?qs.length:n,qs,i:0,c:0,combo:0,hp:maxhp(),wrong:[],end:false,loading:src!=='cards',scroll:S.hero.scroll+(perk('eye')?1:0),freeScroll:perk('eye')?1:0};render();
+ if(src==='cards')return;const r0=R;
+ const mat=src==='ailib'?pool.map(i=>i.type==='card'?`Q: ${i.q} A: ${i.a}`:`${i.title}: ${i.body||''} ${i.url||''}`).join('\n').slice(0,12000):'';
+ if(!mat){R=null;render();return toast('Belum ada materi yang udah dipelajari di cakupan ini')}
+ const p=`Kamu pembuat soal ujian untuk tools belajar. Ilmu: "${S.cls.topic}"${tid?`, bab: "${babName(tid)}"`:''}. Level pelajar: ${S.hero.lv}.
+Buat soal HANYA dari bahan yang SUDAH dipelajari pelajar ini (jangan keluar dari bahan ini):\n"""\n${mat}\n"""`;
+ const p2=`
+Buat ${n} soal pilihan ganda yang menguji pemahaman (bukan hafalan kalimat), dari mudah ke sulit; soal terakhir paling menantang. Bahasa mengikuti bahan (default Bahasa Indonesia).
+Balas HANYA JSON array: [{"q":"","o":["","","",""],"a":0,"x":"penjelasan singkat"}]. Acak posisi jawaban benar.`;
+ try{let v=await ai(p+'\n'+p2);if(v&&!Array.isArray(v))v=v.questions||v.items||[];
+  const g=(v||[]).filter(q=>q&&typeof q.q==='string'&&Array.isArray(q.o)&&q.o.length===4&&Number.isInteger(+q.a)&&+q.a>=0&&+q.a<4).map(q=>({q:q.q,o:q.o.map(String),a:+q.a,x:String(q.x||'')}));
+  if(!g.length)throw{message:'Soalnya gagal dibaca'};if(R===r0){R.qs=g;R.n=g.length;R.loading=false}}
+ catch(e){if(R===r0)R=null;toast('Gagal bikin soal: '+(e.message||e.code||'error'))}if(S===me&&SC==='game'&&cur()==='ujian')render()}
+function mon(i){const boss=i===R.n-1;return{k:boss?'dragon':MON[i%4],boss,pal:TIERPAL[Math.min(5,Math.floor(i/3))],name:boss?'Bos Penjaga':`${MNAME[MON[i%4]]} #${i+1}`}}
+function battleView(){if(R.loading)return`<div class="card"><h2>Membuka gerbang dungeon...</h2><p class="mute">AI lagi nyiapin soal ujian.</p></div>`;
+ const q=R.qs[R.i],m=mon(R.i),w=innerWidth<600?6:8;
+ return`<div class="row sp" style="margin-bottom:10px"><h2 style="margin:0">${esc(R.name)}</h2><button class="warn sm" data-act="dquit">Kabur</button></div>
+ <div class="arena" id="arena"><div class="torch" style="left:30%"></div><div class="torch" style="right:30%"></div><div class="flr"></div>
+  <div class="ahud"><span>HP ${R.hp}/${maxhp()}</span><span>Soal ${R.i+1}/${R.n}${R.combo>=2?' · Combo x'+R.combo:''}</span><span>${R.c} benar</span></div>
+  <div class="ent" style="left:9%" id="heroE">${sprite(SPR.hero,heroPal(S.hero.look),w)}<span class="nm">${esc(S.hero.name)}</span></div>
+  <div class="ent" style="right:9%" id="monE">${sprite(SPR[m.k],m.pal,m.boss?w+1:w)}<span class="nm">${esc(m.name)}</span></div></div>
+ <div class="bar hp" style="margin-top:10px"><i style="width:${R.hp/maxhp()*100}%"></i></div>
+ <div class="card" style="margin-top:14px"><p class="qtext">${esc(q.q)}</p><div class="bopts">${q.o.map((o,i)=>`<button class="opt${q.done?(i===q.a?' ok':i===q.pick?' no':''):''}" data-act="ans" data-id="${i}" ${q.done||(q.hid||[]).includes(i)?'disabled':''}><b>${i+1}</b><span>${(q.hid||[]).includes(i)?'—':esc(o)}</span></button>`).join('')}</div>
+ ${q.done?`<div class="exp"><b>${q.pick===q.a?'Benar!':'Kurang tepat.'}</b> ${esc(q.x)}</div><div class="row" style="margin-top:12px"><button class="cta" data-act="dnext">${R.i+1<R.n?'Monster berikutnya':'Lihat hasil'} (Enter)</button></div>`:
+ `<div class="row" style="margin-top:12px"><button data-act="pot" ${S.hero.potion&&R.hp<maxhp()?'':'disabled'}>Potion (${S.hero.potion})</button><button data-act="scr" ${R.scroll&&!q.hid?'':'disabled'}>Scroll Insight (${R.scroll})</button></div>`}</div>`}
+function pop(sel,txt,c){const el=$(sel),a=$('#arena');if(!el||!a)return;const r=el.getBoundingClientRect(),b=a.getBoundingClientRect(),p=document.createElement('div');p.className='pop';p.textContent=txt;p.style.color=c;p.style.left=(r.left-b.left+r.width/2-20)+'px';p.style.top=(r.top-b.top)+'px';a.appendChild(p);setTimeout(()=>p.remove(),1000);el.classList.add('shake')}
+function answer(i){const q=R.qs[R.i];if(q.done)return;q.done=1;q.pick=i;S.stats.answered++;const ok=i===q.a,dmg=mon(R.i).boss?20:12;
+ if(ok){R.c++;R.combo++;S.stats.correct++}else{R.combo=0;R.hp=Math.max(0,R.hp-dmg);R.wrong.push(q);
+  if(q.iid){const it=S.items.find(x=>x.id===q.iid);if(it)it.srs=Object.assign({},it.srs||{},{due:today(),reps:0,iv:0,ef:Math.max(1.3,(it.srs?.ef||2.5)-.2)})}}
+ render();pop(ok?'#monE':'#heroE',ok?'HIT!':'-'+dmg,ok?'#ffd23f':'#ff5e5b');if(R.hp<=0)finish(true)}
+function finish(faint){const sc=Math.round(R.c/R.n*100),rank=sc>=95?'S':sc>=85?'A':sc>=70?'B':sc>=50?'C':'D',pass=sc>=70&&!faint;
+ const x=award(R.c*8+(pass?R.n*5:0)+(rank==='S'?40:0),'exam',R.tid||(S.babs[0]||{}).id),g=gold(R.c*3+(pass?25:0));
+ S.stats.exams++;if(pass){S.stats.passed++;S.daily.exam++}if(Math.random()<.3||rank==='S'){S.hero.potion++;R.drop='Dapet Potion!'}
+ S.hero.scroll=Math.max(0,R.scroll-R.freeScroll);
+ S.exams.unshift({name:R.name,score:sc,rank,c:R.c,n:R.n,d:today()});S.exams.length=Math.min(S.exams.length,30);
+ log(`Ujian ${R.name}: ${rank} (${sc}%)`);Object.assign(R,{end:true,sc,rank,pass,x,g,faint});save();render()}
+function resultView(){return`<div class="card" style="text-align:center"><p class="mute">${esc(R.name)}</p><div class="huge">${R.rank}</div><h2>${R.faint?'Kamu tumbang di tengah ujian':R.pass?'Lulus!':'Belum lulus'}</h2>
+ <p>${R.c}/${R.n} benar (${R.sc}%) · +${R.x} XP · +${R.g} G ${R.drop?'· '+R.drop:''}</p>
+ ${R.wrong.length?`<div style="text-align:left;max-width:640px;margin:12px auto"><h3>Yang perlu dilatih lagi</h3>${R.wrong.map(q=>`<div class="li"><span>${esc(q.q)}<br><span class="mute" style="color:var(--xp)">${esc(q.o[q.a])}</span></span></div>`).join('')}<p class="mute">${R.wrong.some(q=>q.iid)?'Kartu-kartu ini udah masuk antrean drill hari ini.':''}</p></div>`:''}
+ <div class="row" style="justify-content:center"><button class="cta" data-act="dagain">Ujian lagi</button><button data-act="dtrain">Ke Latihan</button></div></div>`}
+
+/* --- Profil --- */
+const PERKS=[['train','Disiplin Dojo','+15% XP kursus & drill per rank',3],['gather','Pemulung Ilmu','+15% XP Tulis sendiri per rank',3],['mine','Beliung Emas','+15% XP Tambang AI per rank',3],['exam','Mental Ujian','+15% XP Dungeon per rank',3],['hp','Tahan Banting','+15 HP di Dungeon per rank',3],['eye','Mata Tajam','1 Scroll Insight gratis tiap ujian',1],['gold','Kantong Tebal','+20% gold per rank',2]];
+function attr(x,k){const lv=Math.floor(Math.sqrt(x/k))+1,a=k*(lv-1)**2,b=k*lv**2;return{lv,p:(x-a)/(b-a)}}
+V.profil=()=>{const h=S.hero,st=S.stats,acc=st.answered?Math.round(st.correct/st.answered*100):0;
+ const A=[['Fokus','Dari drill kartu dan baca materi',attr(st.train+st.read*5,10)],['Wawasan','Dari bikin & tambang materi',attr(st.gather+st.mine,4)],['Ketajaman',`Dari jawaban benar (akurasi ${acc}%)`,attr(st.correct,6)],['Ketekunan',`Dari hari aktif (streak terbaik ${h.best})`,attr(st.days*3+h.best*2,3)]];
+ const sw=(k,arr)=>`<div class="row" style="gap:8px">${arr.map(c=>`<button class="sw ${h.look[k]===c?'on':''}" style="background:${c}" data-act="relook" data-k="${k}" data-v="${c}" aria-label="Warna ${c}"></button>`).join('')}</div>`;
+ return`<div class="grid"><div>
+ <div class="card"><div class="row" style="gap:18px">${sprite(SPR.hero,heroPal(h.look),9)}<div style="flex:1"><h1 style="font-size:32px">${esc(h.name)}</h1><p style="margin-top:8px"><span class="tag" style="color:${S.cls.color}">${esc(S.cls.name)}</span> <span class="mute">${esc(S.cls.topic)}</span></p><p class="mute">Level ${h.lv} · ${title(h.lv)} · ${h.gold} G · Max HP ujian ${maxhp()}</p>
+  <div class="row"><button class="sm" data-act="rename">Ganti nama</button><button class="sm" data-act="totitle">Ganti karakter</button></div></div></div>
+  <details style="margin-top:12px"><summary class="px" style="cursor:pointer">Ubah penampilan</summary><label>Armor</label>${sw('a',LOOK.a)}<label>Helm / rambut</label>${sw('h',LOOK.h)}<label>Kulit</label>${sw('f',LOOK.f)}</details></div>
+ <div class="card"><h2>Atribut</h2><p class="mute">Naik sendiri dari kebiasaan belajarmu.</p>${A.map(([n,d,a])=>`<div style="margin-bottom:12px"><div class="row sp"><b>${n} <span class="gold">${a.lv}</span></b><span class="mute">${d}</span></div>${bar('gx',a.p,1)}</div>`).join('')}</div>
+ <div class="card"><h2>Papan quest</h2><p class="mute">Target belajarmu sendiri.</p>
+  <form id="qForm" class="row"><input id="qT" required maxlength="120" placeholder="mis. Tamatkan bab 3 minggu ini" style="flex:1;min-width:160px"><select id="qZ" style="width:auto"><option value="S">Kecil</option><option value="M" selected>Sedang</option><option value="L">Besar</option></select><button class="go">Tambah</button></form>
+  ${S.quests.filter(q=>!q.done).map(q=>`<div class="li"><span>${esc(q.t)} <span class="tag">+${QS[q.z][0]} XP</span></span><span class="row" style="flex-wrap:nowrap"><button class="cta sm" data-act="qdone" data-id="${q.id}">Beres</button><button class="sm" data-act="qdel" data-id="${q.id}" aria-label="Hapus quest">✕</button></span></div>`).join('')||'<p class="mute" style="margin-top:10px">Belum ada quest aktif.</p>'}</div>
+ </div><aside>
+ <div class="card"><div class="row sp"><h3>Perk</h3><span class="gold">${h.sp} poin</span></div><p class="mute">Dapet 1 poin tiap naik level.</p>
+  ${PERKS.map(([k,n,d,mx])=>`<div class="li"><span><b>${n}</b> <span class="pips">${Array.from({length:mx},(_,i)=>`<i class="${i<perk(k)?'':'x'}"></i>`).join('')}</span><br><span class="mute">${d}</span></span><button class="go sm" data-act="perk" data-id="${k}" ${!h.sp||perk(k)>=mx?'disabled':''}>${perk(k)>=mx?'Maks':'Ambil'}</button></div>`).join('')}</div>
+ <div class="card"><h3>Toko</h3>${[['potion','Potion','Pulihin 50% HP pas ujian',25],['scroll','Scroll Insight','Buang 2 jawaban salah di 1 soal',40]].map(([k,n,d,c])=>`<div class="li"><span><b>${n}</b> <span class="mute">(punya ${h[k]})</span><br><span class="mute">${d}</span></span><button class="gbtn sm" data-act="buy" data-id="${k}" data-c="${c}" ${h.gold<c?'disabled':''}>${c} G</button></div>`).join('')}</div>
+ <div class="card"><h3>Pengaturan kursus</h3><label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="fFree" ${S.free?'checked':''}> Buka semua bab (tanpa urutan)</label></div>
+ <div class="card"><h3>Jurnal</h3>${S.log.slice(0,8).map(l=>`<div class="li mute"><span>${esc(l.t)}</span><span style="white-space:nowrap">${new Date(l.at).toLocaleDateString('id-ID',{day:'numeric',month:'short'})}</span></div>`).join('')||'<p class="mute">Kosong.</p>'}</div>
+ </aside></div>`};
+V.profilAfter=()=>{const f=$('#fFree');f.onchange=()=>{S.free=f.checked;save();toast(f.checked?'Semua bab kebuka':'Urutan bab aktif lagi')}};
+
+/* --- Pustaka --- */
+let PF={t:'',ty:'',q:'',n:60};
+V.pustaka=()=>{const its=S.items.filter(i=>(!PF.t||i.tid===PF.t)&&(!PF.ty||i.type===PF.ty)&&(!PF.q||(itTitle(i)+' '+(i.a||'')+' '+(i.body||'')).toLowerCase().includes(PF.q.toLowerCase()))).slice().reverse(),p=packOf();
+ return`<div class="row sp" style="margin-bottom:12px"><h1>Pustaka</h1><span class="mute">Database materi kursus ${esc(S.cls.topic)}</span></div><div class="grid"><div class="card">
+ <div class="g3"><select id="pB">${babOpts(PF.t,1)}</select><select id="pT"><option value="">Semua jenis</option>${TYPES.map(k=>`<option value="${k}" ${PF.ty===k?'selected':''}>${TN[k]}</option>`).join('')}</select><input id="pQ" type="search" placeholder="Cari..." value="${esc(PF.q)}"></div>
+ <p class="mute" style="margin-top:10px">${its.length} bahan</p>
+ ${its.slice(0,PF.n).map(i=>`<div class="li"><span><span class="tag t-${i.type}">${TN[i.type]}</span>${i.pid?' <span class="tag">paket</span>':''} <b>${esc(itTitle(i))}</b>${i.type==='card'?`<br><span class="mute">${esc(i.a)}</span>`:''}<br><span class="mute">${esc(babName(i.tid))}${i.srs?` · ulang ${esc(i.srs.due)}`:''}</span></span><span class="row" style="flex-wrap:nowrap">${i.type==='link'&&/^https:\/\//.test(i.url||'')?`<a class="btn sm" href="${esc(i.url)}" target="_blank" rel="noopener">Buka</a>`:''}<button class="sm" data-act="edit" data-id="${i.id}">Edit</button></span></div>`).join('')||'<p class="mute">Kosong.</p>'}
+ ${its.length>PF.n?`<button data-act="more">Tampilkan lebih banyak</button>`:''}</div>
+ <aside><div class="card"><h3>Sumber materi</h3>${S.cls.pack?`<p><b>${esc(p?.name||S.cls.topic)}</b><br><span class="mute">Terpasang versi ${S.cls.pver||1}${p?` · terbaru versi ${+p.version}`:''}</span></p>
+  ${hasUpd()?`<button class="cta" data-act="pupd">Update ke versi ${+p.version}</button><p class="mute" style="margin-top:8px">Bahan baru ditambahkan, bahan lama diperbarui. Progres dan bahan buatanmu nggak disentuh.</p>`:'<p class="mute">Udah versi terbaru.</p>'}`:
+  '<p class="mute">Kursus Penjelajah nggak punya paket bawaan. Isi lewat menu Bikin atau impor JSON.</p>'}</div>
+ <div class="card"><h3>Urutan bab</h3><p class="mute">Urutan ini dipakai di halaman kursus.</p>${S.babs.map((b,i)=>`<div class="li"><span><b>${esc(b.name)}</b><br><span class="mute">${S.items.filter(x=>x.tid===b.id).length} bahan</span></span><span class="row" style="flex-wrap:nowrap;gap:4px"><button class="sm" data-act="bup" data-id="${b.id}" ${i?'':'disabled'} aria-label="Naikkan">↑</button><button class="sm" data-act="brename" data-id="${b.id}">Ubah</button><button class="sm warn" data-act="bdel" data-id="${b.id}" aria-label="Hapus bab">✕</button></span></div>`).join('')||'<p class="mute">Belum ada.</p>'}</div>
+ <div class="card"><h3>Impor / Ekspor</h3><p class="mute">Format: <code>{"items":[{"type":"card","topic":"Bab 1","q":"...","a":"..."},{"type":"lesson","topic":"Bab 1","title":"...","body":"..."}]}</code></p>
+  <textarea id="ioT" placeholder="Tempel JSON di sini buat impor"></textarea>
+  <div class="row" style="margin-top:8px"><button class="cta" data-act="imp">Impor</button><label class="btn" style="margin:0">Dari file<input id="ioF" type="file" accept=".json,application/json" class="hide"></label><button data-act="exp">Salin ekspor</button><button data-act="expp">Tampilkan</button></div></div></aside></div>`};
+V.pustakaAfter=()=>{const b=$('#pB'),t=$('#pT'),q=$('#pQ'),f=$('#ioF');b.onchange=()=>{PF.t=b.value;render()};t.onchange=()=>{PF.ty=t.value;render()};
+ q.onchange=()=>{PF.q=q.value;render();$('#pQ').focus()};f.onchange=async()=>{if(f.files[0])$('#ioT').value=await f.files[0].text()}};
+function doImport(txt){let v;try{v=JSON.parse(txt)}catch(e){return toast('JSON-nya nggak valid')}
+ if(v&&v.v===3&&v.hero&&Array.isArray(v.items)){ask(`Ini backup karakter "${v.hero.name}". Ganti semua data karakter ${S.hero.name} dengan isi backup ini?`,'Ya, ganti',()=>{const id=S.id;S=Object.assign(newChar('x',{},{}),v,{id});save();render();toast('Backup dipulihkan')});return}
+ const arr=Array.isArray(v)?v:Array.isArray(v?.items)?v.items:null;if(!arr)return toast('Formatnya nggak dikenali');const r=mergeItems(arr);
+ if(!r.add&&!r.upd)return toast('Nggak ada bahan yang bisa diimpor. Cek formatnya.');log(`Impor ${r.add} bahan baru`);save();render();toast(`${r.add} bahan baru, ${r.upd} diperbarui`)}
+function editItem(id){const i=S.items.find(x=>x.id===id);if(!i)return;
+ modal(`<h2>Edit ${TN[i.type].toLowerCase()}</h2><form id="eForm"><label for="eT">Bab</label><input id="eT" list="dlE" value="${esc(babName(i.tid))}"><datalist id="dlE">${S.babs.map(b=>`<option value="${esc(b.name)}">`).join('')}</datalist>
+ ${i.type==='card'?`<label for="eQ">Pertanyaan</label><input id="eQ" value="${esc(i.q)}"><label for="eA">Jawaban</label><input id="eA" value="${esc(i.a)}">`:`<label for="eTi">Judul</label><input id="eTi" value="${esc(i.title)}">${i.type==='link'?`<label for="eU">URL</label><input id="eU" value="${esc(i.url)}">`:''}<label for="eB">Isi</label><textarea id="eB" style="min-height:180px">${esc(i.body)}</textarea>`}
+ ${i.pid?'<p class="note" style="margin-top:10px">Bahan dari paket. Kalau paketnya di-update, isinya bisa ketimpa versi paket.</p>':''}
+ <div class="row sp" style="margin-top:12px"><span class="row"><button class="cta">Simpan</button><button type="button" data-act="mclose">Batal</button></span><button type="button" class="warn" data-act="idel" data-id="${i.id}">Hapus</button></div></form>`);
+ $('#eForm').onsubmit=e=>{e.preventDefault();i.tid=babByName($('#eT').value).id;
+  if(i.type==='card'){i.q=$('#eQ').value.trim()||i.q;i.a=$('#eA').value.trim()||i.a}else{i.title=$('#eTi').value.trim()||i.title;i.body=$('#eB').value;if($('#eU'))i.url=$('#eU').value.trim()}
+  closeM();save();render();toast('Tersimpan')}}
+
+/* ===== events ===== */
+const ACT={
+ none:()=>{},
+ cont:b=>enter(b.dataset.id),
+ toselect:()=>{SC='select';render();scrollTo(0,0)},
+ tocreate:()=>{CR=null;SC='create';render();scrollTo(0,0)},
+ totitle:()=>{if(S)save();S=null;EX=null;SC='title';render();scrollTo(0,0)},
+ look:b=>{CR.look[b.dataset.k]=b.dataset.v;render()},
+ pickcls:b=>{CR.cls=b.dataset.id;const p=(PK||[]).find(x=>x.id===CR.cls);if(p)CR.look.a=okColor(p.color);render();if(CR.cls==='custom')$('#cTopic').focus()},
+ create:b=>{b.disabled=true;create().finally(()=>{if(SC==='create')b.disabled=false})},
+ chdel:b=>{const c=IDX.chars.find(x=>x.id===b.dataset.id);ask(`Hapus karakter "${c.name}" (${c.topic}, Level ${c.lv})? Semua progres dan database materinya ikut hilang, dan nggak bisa dibalikin.`,'Ya, hapus',()=>{
+  IDX.chars=IDX.chars.filter(x=>x!==c);if(IDX.last===c.id)IDX.last='';delChar(c.id);saveIdx();SC=IDX.chars.length?'select':'title';render()})},
+ relook:b=>{S.hero.look=Object.assign({},S.hero.look,{[b.dataset.k]:b.dataset.v});save();render()},
+ pupd:async b=>{const p=packOf();if(!p)return;b.disabled=true;b.textContent='Lagi update...';try{const pk=await fetchPack(p),r=mergeItems(pk.items);S.cls.pver=+pk.version||+p.version;S.cls.desc=p.desc||S.cls.desc;log(`Update materi v${S.cls.pver}: ${r.add} baru, ${r.upd} diperbarui`);save();render();toast(`Materi ter-update: ${r.add} bahan baru`)}catch(e){toast('Update gagal, coba lagi');render()}},
+ exopen:b=>openEx(+b.dataset.ci,+b.dataset.ei),
+ exclose:()=>{EX=null;render();scrollTo(0,0)},
+ pick:b=>{if(EX.sub)return;EX.pick[+b.dataset.q]=+b.dataset.o;render()},
+ exsubmit:()=>{if(Object.keys(EX.pick).length<EX.qs.length)return;exSubmit()},
+ exretry:()=>openEx(EX.ci,EX.ei),
+ exmark:()=>{const C=course(),c=C[EX.ci],e=c.ex[EX.ei];if(done(e))return;S.prog[e.id]={at:today(),score:0};EX.pass=true;const x=award(e.xp,'train',c.bab.id);S.daily.course++;if(e.item){e.item.reads=(e.item.reads||0)+1;e.item.lastRead=today();S.stats.read++}log(`Selesai ${e.title}`);save();render();toast(`+${x} XP`)},
+ exprev:()=>{const C=course();if(EX.ei>0)openEx(EX.ci,EX.ei-1);else if(EX.ci>0)openEx(EX.ci-1,C[EX.ci-1].ex.length-1)},
+ exnext:()=>{const C=course(),c=C[EX.ci];if(EX.ei+1<c.ex.length)openEx(EX.ci,EX.ei+1);else if(EX.ci+1<C.length)openEx(EX.ci+1,0);else{EX=null;render();scrollTo(0,0)}},
+ claim:b=>{const q=DQ.find(x=>x.id===b.dataset.id);if(S.daily.claimed.includes(q.id))return;S.daily.claimed.push(q.id);const x=award(q.x,'train'),g=gold(q.g);log('Quest harian: '+q.t);save();render();toast(`Quest beres! +${x} XP +${g} G`)},
+ qdone:b=>{const q=S.quests.find(x=>x.id===b.dataset.id);q.done=1;const[xp,g]=QS[q.z];const x=award(xp,'train'),gg=gold(g);log('Quest: '+q.t);save();render();toast(`Quest beres! +${x} XP +${gg} G`)},
+ qdel:b=>{S.quests=S.quests.filter(x=>x.id!==b.dataset.id);save();render()},
+ drill:()=>{const f=S.pref.tf;const due=S.items.filter(i=>isDue(i)&&(!f||i.tid===f));const old=due.filter(i=>i.srs).sort((a,b)=>a.srs.due.localeCompare(b.srs.due)),nw=shuffle(due.filter(i=>!i.srs));
+  T={mode:'drill',q:[...old,...nw].slice(0,30),show:false,xp:0,done:0,combo:0,bestC:0};render()},
+ reveal:()=>{if(T&&T.mode==='drill'){T.show=true;render()}},
+ rate:b=>{const r=+b.dataset.r,c=T.q.shift();c.srs=nextSrs(c.srs,r);S.stats.train++;S.daily.train++;T.done++;
+  if(r>=2){T.combo++;T.bestC=Math.max(T.bestC,T.combo)}else T.combo=0;if(r===0)T.q.splice(Math.min(T.q.length,4),0,c);
+  T.xp+=award([1,3,5,5][r]*(T.combo>=5?1.5:1),'train',c.tid);T.show=false;if(!T.q.length)log(`Drill ${T.done} kartu`);save();render()},
+ tback:()=>{T=null;render()},
+ bt:b=>{BT=b.dataset.id;render()},
+ gtype:b=>{GT=b.dataset.id;render()},
+ msave:msave,mclear:()=>{M.res=null;M.err='';render()},analyze:()=>analyze(),
+ mrm:b=>{M.files=M.files.filter(f=>f.id!==b.dataset.id);render()},
+ ans:b=>answer(+b.dataset.id),
+ dnext:()=>{if(!R.qs[R.i].done)return;if(R.i+1>=R.n)finish(false);else{R.i++;render()}},
+ dquit:()=>ask('Kabur dari ujian? Progres ujian ini hangus.','Kabur',()=>{R=null;render()}),
+ dagain:()=>{R=null;render()},dtrain:()=>{R=null;T=null;go('latihan')},
+ pot:()=>{const h=S.hero;if(!h.potion)return;h.potion--;R.hp=Math.min(maxhp(),R.hp+Math.ceil(maxhp()/2));save();render();pop('#heroE','HEAL','#3ad6c4')},
+ scr:()=>{const q=R.qs[R.i];if(!R.scroll||q.hid)return;R.scroll--;q.hid=shuffle([0,1,2,3].filter(i=>i!==q.a)).slice(0,2);render()},
+ perk:b=>{const h=S.hero;if(!h.sp)return;h.sp--;h.perks[b.dataset.id]=perk(b.dataset.id)+1;save();render();toast('Perk didapat!')},
+ buy:b=>{const h=S.hero,c=+b.dataset.c;if(h.gold<c)return;h.gold-=c;h[b.dataset.id]++;save();render();toast('Dibeli!')},
+ rename:()=>{modal(`<h2>Nama karakter</h2><form id="nF"><input id="nIn" maxlength="24" value="${esc(S.hero.name)}"><div class="row" style="margin-top:12px"><button class="cta">Simpan</button><button type="button" data-act="mclose">Batal</button></div></form>`);
+  $('#nF').onsubmit=e=>{e.preventDefault();const v=$('#nIn').value.trim();if(v)S.hero.name=v;closeM();save();render()}},
+ edit:b=>editItem(b.dataset.id),
+ idel:b=>{S.items=S.items.filter(x=>x.id!==b.dataset.id);closeM();save();render();toast('Dihapus')},
+ more:()=>{PF.n+=60;render()},
+ bup:b=>{const i=S.babs.findIndex(x=>x.id===b.dataset.id);if(i>0){[S.babs[i-1],S.babs[i]]=[S.babs[i],S.babs[i-1]];save();render()}},
+ brename:b=>{const x=bab(b.dataset.id);modal(`<h2>Ganti nama bab</h2><form id="sF"><input id="sIn" maxlength="80" value="${esc(x.name)}"><div class="row" style="margin-top:12px"><button class="cta">Simpan</button><button type="button" data-act="mclose">Batal</button></div></form>`);
+  $('#sF').onsubmit=e=>{e.preventDefault();const v=$('#sIn').value.trim();if(v)x.name=v;closeM();save();render()}},
+ bdel:b=>{const x=bab(b.dataset.id),n=S.items.filter(i=>i.tid===x.id).length;ask(`Hapus bab "${x.name}" beserta ${n} bahannya? Nggak bisa dibatalin, kecuali kamu punya ekspor.`,'Ya, hapus',()=>{S.items=S.items.filter(i=>i.tid!==x.id);S.babs=S.babs.filter(y=>y!==x);PF.t='';save();render()})},
+ imp:()=>doImport($('#ioT').value),
+ exp:async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast('Ekspor tersalin ke clipboard')}catch(e){ACT.expp()}},
+ expp:()=>{$('#ioT').value=JSON.stringify(S);$('#ioT').select();toast('Ekspor ada di kotak teks, salin manual ya')},
+ mclose:closeM};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&ACT[b.dataset.act]){e.preventDefault();ACT[b.dataset.act](b)}});
+document.addEventListener('submit',e=>{const id=e.target.id;if(!['gForm','mForm','dForm','qForm'].includes(id)||!S)return;e.preventDefault();
+ if(id==='qForm'){S.quests.push({id:uid(),t:$('#qT').value.trim(),z:$('#qZ').value});save();render()}
+ if(id==='dForm')startExam();
+ if(id==='gForm'){const b=readBab('g'),d=today();let made=[];
+  if(GT==='bulk')made=$('#gB').value.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(p=>p.length>=2&&p[0]&&p[1]).map(p=>({type:'card',q:p[0],a:p.slice(1).join(' | ')}));
+  else if(GT==='card')made=[{type:'card',q:$('#gQ').value.trim(),a:$('#gA').value.trim()}];
+  else made=[{type:GT,title:$('#gTi').value.trim(),body:$('#gBo').value,url:$('#gU')?.value.trim()}];
+  made=made.filter(m=>m.type==='card'?m.q&&m.a:m.title);if(!made.length)return toast('Isinya belum lengkap');
+  made.forEach(m=>S.items.push(Object.assign({id:uid(),tid:b.id,created:d,reads:0},m)));
+  const base=made.reduce((a,m)=>a+({card:GT==='bulk'?3:4,note:3,link:2,lesson:8}[m.type]),0);S.stats.gather+=made.length;S.daily.gather+=made.length;
+  const x=award(base,'gather',b.id);log(`Bikin ${made.length} bahan · ${b.name}`);save();render();toast(`+${made.length} bahan · +${x} XP`);const f=$('#gQ')||$('#gB')||$('#gTi');if(f)f.focus()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').innerHTML){closeM();return}
+ if(SC!=='game'||!S||$('#modal').innerHTML||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const v=cur();
+ if(v==='latihan'&&T&&T.mode==='drill'&&T.q.length){if(!T.show&&(e.key===' '||e.key==='Enter')){e.preventDefault();ACT.reveal()}else if(T.show&&/^[1-4]$/.test(e.key))ACT.rate({dataset:{r:+e.key-1}})}
+ if(v==='ujian'&&R&&!R.end&&!R.loading){const q=R.qs[R.i];if(!q.done&&/^[1-4]$/.test(e.key)&&!(q.hid||[]).includes(+e.key-1))answer(+e.key-1);else if(q.done&&e.key==='Enter'){e.preventDefault();ACT.dnext()}}});
+
+/* ===== ui bits ===== */
+let tt;function toast(t){let el=$('.toast');if(!el){el=document.createElement('div');el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=t;clearTimeout(tt);tt=setTimeout(()=>el.remove(),2800)}
+function modal(html){$('#modal').innerHTML=`<div class="modal" role="dialog" aria-modal="true"><div class="card">${html}</div></div>`;const f=$('#modal input,#modal button');if(f)f.focus()}
+function closeM(){$('#modal').innerHTML=''}
+function ask(t,yes,ok){modal(`<p>${esc(t)}</p><div class="row" style="justify-content:center"><button class="warn" id="mOk">${esc(yes)}</button><button data-act="mclose">Batal</button></div>`);$('#mOk').onclick=()=>{closeM();ok()}}
+
+render();
+}
+</script>
+</body>
+</html>
