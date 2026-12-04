@@ -140,6 +140,28 @@ figure.vis.anim{position:relative}
 .lockr{text-align:center;padding:30px 10px}.lockr .pxl{animation:bob 2.4s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.pg,.popin,.fadein,.anai,.lockr .pxl{animation:none}.pkt,.anim [data-s]{transition:none}}
 .seqsvg{width:100%;min-width:420px;height:auto;display:block}
+.vpb{flex:1 1 100%;height:4px;border-radius:4px;background:#2a2f55;overflow:hidden}.vpb i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--xp),var(--gold));transition:width .5s}
+.vchat{display:flex;flex-direction:column;gap:10px;padding:4px 2px}
+.cb{display:flex;gap:8px;align-items:flex-end;max-width:88%}.cb.r{align-self:flex-end;flex-direction:row-reverse}
+.cav{flex:0 0 auto;width:38px;height:38px;display:grid;place-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:50%;overflow:hidden}.cav svg{width:26px;height:26px}
+.cbx{background:var(--panel2);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:7px 12px}.cb.r .cbx{background:#123a4a;border-color:#1d6275;border-radius:14px 14px 4px 14px}
+.cbx small{display:block;color:var(--mute);font-size:12px}.cbx p{margin:2px 0 0;font-weight:600}
+.anim.run .vchat [data-s]:not(.done):not(.lit){opacity:0;transform:translateY(10px) scale(.96)}
+.vchat .lit{box-shadow:none;transform:none}.vchat .lit .cbx{box-shadow:0 0 0 2px var(--gold),0 0 16px rgba(255,210,63,.45);animation:popin .35s}
+.venc{display:grid;gap:12px}
+.enl{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}.enl li{display:flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:14px}
+.enl li i{width:10px;height:10px;border-radius:3px}.enl small{color:var(--mute)}
+.enp{display:flex;justify-content:center;align-items:stretch;min-height:52px;padding:10px;border:2px dashed var(--line);border-radius:10px;overflow-x:auto}
+.seg{display:grid;place-items:center;padding:0 12px;background:var(--c);color:#0b0d1d;font:700 14px monospace;white-space:nowrap;border:2px solid #0b0d1d;margin-left:-2px;max-width:220px;transition:max-width .5s,padding .5s,opacity .4s,border-width .5s}
+.seg.pay{background:#fff;min-width:70px}.seg.tr{border-radius:0 8px 8px 0}
+.enp .seg.on:first-child{border-radius:8px 0 0 8px}
+.seg:not(.on){max-width:0;padding:0;opacity:0;border-width:0;overflow:hidden}
+.vbit .bitrow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:6px 0 10px}
+.bit{display:grid;gap:2px;justify-items:center;padding:8px 0;border-radius:10px;background:#22264a;border:2px solid var(--line);color:var(--mute)}
+.bit small{font-size:11px;color:var(--mute)}.bit b{font:700 22px "Pixelify Sans";color:var(--ink)}
+.bit.on{background:#1d5a3f;border-color:var(--xp);box-shadow:0 0 14px rgba(58,214,196,.45)}.bit.on b{color:var(--xp)}
+.bsum{font-size:18px;margin:0}.bsum b{font:700 26px "Pixelify Sans";color:var(--gold)}
+@media(prefers-reduced-motion:reduce){.seg,.vpb i{transition:none}.vchat .lit .cbx{animation:none}}
 .drop{display:grid;place-items:center;gap:6px;text-align:center;padding:26px 16px;border:2px dashed var(--line);border-radius:12px;background:#0b0d1d;cursor:pointer}
 .drop.over{border-color:var(--gold);background:#1a1d3a}
 .mc{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px;background:var(--panel)}
@@ -372,7 +394,7 @@ const ivDone=k=>!!(EX&&EX.iv&&EX.iv[k]);
 function hashStr(s){let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
 function seeded(a,seed){const r=a.slice();let h=hashStr(seed)||1;for(let i=r.length-1;i>0;i--){h=Math.imul(h^(h>>>15),2246822507)>>>0;const j=h%(i+1);[r[i],r[j]]=[r[j],r[i]]}
  if(r.length>1&&r.every((x,i)=>x===a[i]))r.push(r.shift());return r}
-const ANCTL=(rev)=>`<div class="actl"><button class="sm" data-act="an" data-m="play">▶ Putar</button>${rev?'<button class="sm" data-act="an" data-m="rev">▲ Balik</button>':''}<button class="sm" data-act="an" data-m="step">Langkah ›</button><button class="sm" data-act="an" data-m="reset" aria-label="Ulang">↺</button><span class="vcap"></span></div>`;
+const ANCTL=(rev)=>`<div class="actl"><button class="sm" data-act="an" data-m="play">▶ Putar</button>${rev?'<button class="sm" data-act="an" data-m="rev">▲ Balik</button>':''}<button class="sm" data-act="an" data-m="step">Langkah ›</button><button class="sm" data-act="an" data-m="reset" aria-label="Ulang">↺</button><span class="vcap"></span><span class="vpb" aria-hidden="true"><i></i></span></div>`;
 function vis(t,ttl,L){const fig=(h,cls='',at='')=>`<figure class="vis ${cls}" ${at}>${ttl?`<figcaption>${esc(ttl)}</figcaption>`:''}${h}</figure>`,sp=l=>l.split('|').map(x=>x.trim()),cap=s=>esc(String(s).replace(/\*\*|`/g,''));
  try{switch(t){
  case'flow':return fig(L.map(l=>`<div class="vflow">${l.split(/\s*(?:->|→|>)\s*/).filter(Boolean).map((n,i)=>`${i?'<span class="arr">→</span>':''}<span class="node" data-s data-cap="${cap(n)}">${inl(n)}</span>`).join('')}</div>`).join('')+'<span class="pkt"></span>'+ANCTL(),'anim','data-pk="1"');
@@ -386,6 +408,16 @@ function vis(t,ttl,L){const fig=(h,cls='',at='')=>`<figure class="vis ${cls}" ${
  case'intinya':return`<figure class="vis vint"><figcaption>Intinya${ttl?': '+esc(ttl):''}</figcaption><p>${L.map(inl).join('\n')}</p></figure>`;
  case'code':return fig(`<pre><code>${esc(L.join('\n'))}</code></pre>`);
  case'seq':return fig(seqSvg(L)+ANCTL(),'anim','data-seq="1"');
+ case'chat':{const ev=L.map(l=>l.match(/^\s*(.+?)\s*(?:->|→|>)\s*(.+?)\s*:\s*(.*)$/)).filter(Boolean),P=[];ev.forEach(m=>{if(!P.includes(m[1]))P.push(m[1])});if(!ev.length)return fig(`<p>${L.map(inl).join('\n')}</p>`);
+  return fig(`<div class="vchat">${ev.map(m=>{const r=P.indexOf(m[1])%2;return`<div class="cb${r?' r':''}" data-s data-cap="${cap(m[1]+' → '+m[2])}"><span class="cav">${topoIcon(m[1])}</span><div class="cbx"><small>${esc(m[1])} → ${esc(m[2])}</small><p>${inl(m[3])}</p></div></div>`}).join('')}</div>`+ANCTL(),'anim vchatf')}
+ case'encap':{const R=L.map(sp).filter(c=>c[0]);if(R.length<2)return fig(`<p>${L.map(inl).join('\n')}</p>`);
+  const hd=R.map(c=>{const h=(c[1]||'').split('+').map(x=>x.trim());return{h:h[0]||c[0],t:h[1]||''}}),seg=(k,txt,tr)=>`<span class="seg on${tr?' tr':''}${k?'':' pay'}" data-lv="${k}" style="--c:${BCOL[k%8]}">${esc(txt)}</span>`;
+  let row='';for(let k=R.length-1;k>=1;k--)row+=seg(k,hd[k].h);row+=seg(0,hd[0].h);for(let k=1;k<R.length;k++)if(hd[k].t)row+=seg(k,hd[k].t,1);
+  return fig(`<div class="venc"><ol class="enl">${R.map((c,k)=>`<li data-s data-cap="${cap(k?c[0]+': tempel '+(c[1]||'').replace('+',' & ')+(c[2]?' → jadi '+c[2]:''):c[0]+': '+(c[1]||'')+(c[2]?' ('+c[2]+')':''))}"><i style="background:${BCOL[k%8]}"></i><b>${inl(c[0])}</b>${c[2]?`<small>${inl(c[2])}</small>`:''}</li>`).join('')}</ol><div class="enp">${row}</div></div>`+ANCTL(1).replace('▶ Putar','▶ Bungkus').replace('▲ Balik','▲ Buka (penerima)'),'anim','data-enc="1"')}
+ case'bits':{const tg=/^\d{1,3}$/.test(ttl)&&+ttl<=255?+ttl:null,k=tg===null?'':ivKey(),sv=tg!==null&&ivDone(k),on=v=>sv&&(tg&v);
+  return`<figure class="vis vbit${sv?' solved':''}" ${tg!==null?`data-need data-k="${k}" data-t="${tg}"`:''}><figcaption>${tg!==null?`Tantangan: nyalakan saklar sampai jadi ${tg}`:esc(ttl||'Main saklar biner')}</figcaption>${L.length?`<p>${L.map(inl).join('\n')}</p>`:''}
+   <div class="bitrow">${[128,64,32,16,8,4,2,1].map(v=>`<button class="bit${on(v)?' on':''}" data-act="ib" data-v="${v}" aria-pressed="${on(v)?'true':'false'}" ${sv?'disabled':''}><small>${v}</small><b>${on(v)?1:0}</b></button>`).join('')}</div>
+   <p class="bsum">= <b>${sv?tg:0}</b> <span class="mute">biner ${sv?tg.toString(2).padStart(8,'0'):'00000000'}</span></p>${tg!==null?`<p class="qfb" ${sv?'':'hidden'}><b>Pas!</b> ${esc(tg)} = ${[128,64,32,16,8,4,2,1].filter(v=>tg&v).join(' + ')||'0'}</p>`:''}</figure>`}
  case'subnet':{const v=ttl||L[0]||'',m=v.match(/^(.*?)\s*\/\s*(\d{1,2})$/);if(!m)return fig(subnetVis(v));
   return`<figure class="vis vsub"><figcaption>Kalkulator subnet, coba ubah sendiri</figcaption><div class="row" style="gap:8px;margin-bottom:10px"><input data-sn="ip" value="${esc(m[1])}" aria-label="Alamat IP" style="width:170px"><b>/</b><input data-sn="pf" type="range" min="8" max="32" value="${+m[2]}" aria-label="Prefix" style="flex:1;min-width:140px"><b class="snp">/${+m[2]}</b></div><div class="snout">${subnetVis(v)}</div></figure>`}
  case'quiz':{const k=ivKey(),ops=[],exp=[];L.forEach(l=>{const m=l.match(/^\s*([*\-?])\s+(.*)$/);if(!m)return;if(m[1]==='?')exp.push(m[2]);else ops.push({t:m[2],ok:m[1]==='*'})});
@@ -399,6 +431,22 @@ function vis(t,ttl,L){const fig=(h,cls='',at='')=>`<figure class="vis ${cls}" ${
    <div class="mcols"><div>${seeded(pr.map((p,i)=>({t:p[0],i})),k+'l').map(o=>`<button class="chip${sv?' ok':''}" data-act="im" data-side="l" data-i="${o.i}" ${sv?'disabled':''}>${inl(o.t)}</button>`).join('')}</div><div>${seeded(pr.map((p,i)=>({t:p.slice(1).join(' | '),i})),k+'r').map(o=>`<button class="chip${sv?' ok':''}" data-act="im" data-side="r" data-i="${o.i}" ${sv?'disabled':''}>${inl(o.t)}</button>`).join('')}</div></div><p class="qfb" ${sv?'':'hidden'}><b>Semua pasangan ketemu!</b></p></figure>`}
  case'reveal':return`<figure class="vis vrev"><figcaption>Coba tebak dulu</figcaption><p class="qq">${inl(ttl)}</p><button class="sm" data-act="ir">Lihat jawaban</button><div class="ra" hidden>${L.map(inl).join('<br>')}</div></figure>`;
  default:return`<p>${[ttl,...L].map(inl).join('\n')}</p>`}}catch(e){return`<p>${L.map(inl).join('\n')}</p>`}}
+/* ikon perangkat pixel untuk ::topo dan ::chat, dipilih dari nama */
+const TICO={
+ pc:'<rect x="3" y="4" width="26" height="17" rx="2" fill="#2f9bff"/><rect x="6" y="7" width="20" height="11" fill="#bfe3ff"/><rect x="13" y="21" width="6" height="4" fill="#8a90c0"/><rect x="8" y="25" width="16" height="3" rx="1" fill="#8a90c0"/>',
+ laptop:'<rect x="6" y="6" width="20" height="14" rx="2" fill="#2f9bff"/><rect x="8" y="8" width="16" height="10" fill="#bfe3ff"/><rect x="3" y="21" width="26" height="4" rx="2" fill="#8a90c0"/>',
+ phone:'<rect x="10" y="3" width="12" height="26" rx="3" fill="#b07cff"/><rect x="12" y="6" width="8" height="17" fill="#e7dbff"/><rect x="14" y="25" width="4" height="2" fill="#e7dbff"/>',
+ sw:'<rect x="2" y="10" width="28" height="12" rx="2" fill="#3ad6c4"/><g fill="#0b0d1d"><rect x="5" y="15" width="3" height="3"/><rect x="10" y="15" width="3" height="3"/><rect x="15" y="15" width="3" height="3"/><rect x="20" y="15" width="3" height="3"/></g><rect x="25" y="14" width="2" height="2" fill="#ffd23f"/>',
+ rt:'<ellipse cx="16" cy="20" rx="13" ry="7" fill="#ff8a3d"/><ellipse cx="16" cy="16" rx="13" ry="7" fill="#ffb07a"/><path d="M10 16h12M16 12v8" stroke="#0b0d1d" stroke-width="2"/>',
+ srv:'<rect x="7" y="3" width="18" height="26" rx="2" fill="#8a90c0"/><g fill="#22264a"><rect x="9" y="6" width="14" height="5"/><rect x="9" y="13" width="14" height="5"/><rect x="9" y="20" width="14" height="5"/></g><g fill="#3ad6c4"><rect x="20" y="8" width="2" height="2"/><rect x="20" y="15" width="2" height="2"/><rect x="20" y="22" width="2" height="2"/></g>',
+ cloud:'<path d="M8 24a6 6 0 0 1 0-12 8 8 0 0 1 15-2 6 6 0 0 1 1 14z" fill="#bfe3ff"/><path d="M8 24a6 6 0 0 1-1-12" stroke="#2f9bff" stroke-width="2" fill="none"/>',
+ fw:'<rect x="3" y="6" width="26" height="20" fill="#e64a6a"/><g stroke="#0b0d1d" stroke-width="2"><path d="M3 13h26M3 20h26M12 6v7M22 13v7M12 20v6"/></g>',
+ ap:'<rect x="8" y="18" width="16" height="8" rx="2" fill="#58c95a"/><g stroke="#58c95a" stroke-width="2.4" fill="none"><path d="M10 13a8 8 0 0 1 12 0"/><path d="M6 9a13 13 0 0 1 20 0"/></g>',
+ olt:'<rect x="4" y="6" width="24" height="20" rx="2" fill="#ffd23f"/><g fill="#0b0d1d"><rect x="7" y="10" width="18" height="2"/><rect x="7" y="15" width="18" height="2"/><rect x="7" y="20" width="18" height="2"/></g>',
+ split:'<circle cx="7" cy="16" r="4" fill="#ff6fb5"/><g stroke="#ff6fb5" stroke-width="2.4"><path d="M11 16L27 6M11 16h16M11 16l16 10"/></g>',
+ dev:'<rect x="5" y="7" width="22" height="18" rx="3" fill="#8a90c0"/><rect x="9" y="11" width="14" height="10" rx="2" fill="#22264a"/>'};
+function topoIcon(n){const s=String(n).toLowerCase(),k=/firewall|fw\b/.test(s)?'fw':/internet|cloud|awan|isp|upstream|transit|\bix\b|peer|as\d/.test(s)?'cloud':/router|bras|gateway|\bgw\b|\bpe\b|\bce\b|core|\br\d/.test(s)?'rt':/switch|\bsw|l2|l3/.test(s)?'sw':/olt/.test(s)?'olt':/splitter|odp|odc/.test(s)?'split':/\bap\b|wifi|wi-fi|access point/.test(s)?'ap':/server|dhcp|dns|radius|web|resolver|root|tld|authoritative|nms/.test(s)?'srv':/laptop|notebook/.test(s)?'laptop':/hp\b|phone|ponsel|android|iphone/.test(s)?'phone':/pc|client|klien|host|komputer|user|pelanggan|rumah|ont|onu|modem|cpe/.test(s)?'pc':'dev';
+ return`<svg class="tico" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">${TICO[k]}</svg>`}
 function seqSvg(L){const ev=L.map(l=>l.match(/^\s*(.+?)\s*(?:->|→|>)\s*(.+?)\s*:\s*(.*)$/)).filter(Boolean),P=[];ev.forEach(m=>[m[1],m[2]].forEach(p=>{if(!P.includes(p))P.push(p)}));
  if(P.length<2)return`<p>${L.map(inl).join('\n')}</p>`;const W=620,gap=(W-120)/(P.length-1),x=p=>60+P.indexOf(p)*gap,H=70+ev.length*48;
  let s=P.map(p=>`<rect x="${x(p)-55}" y="6" width="110" height="30" rx="6" fill="#22264a" stroke="#30355f"/><text x="${x(p)}" y="26" text-anchor="middle" fill="#f1f3ff" font-weight="700" font-size="14">${esc(p.slice(0,16))}</text><line x1="${x(p)}" y1="36" x2="${x(p)}" y2="${H-6}" stroke="#30355f" stroke-dasharray="4 4"/>`).join('');
@@ -412,7 +460,7 @@ function subnetVis(t){const m=String(t).match(/(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.
  <table class="vtab"><tbody>${[['Alamat',q(ip)+'/'+n],['Subnet mask',q(mask)],['Network',q(net)],['Broadcast',n>=31?'-':q(bc)],['Host pertama – terakhir',q(f)+' – '+q(l)],['Host usable',host.toLocaleString('id-ID')]].map(r=>`<tr><td>${r[0]}</td><td><b>${r[1]}</b></td></tr>`).join('')}</tbody></table>`}
 /* ===== interaksi & animasi ===== */
 function ivSolve(fig){fig.classList.add('solved');const k=fig.dataset.k;if(EX){EX.iv=EX.iv||{};EX.iv[k]=1}gate()}
-function gate(){const b=$('#pgNext');if(!b)return;const n=[...document.querySelectorAll('.reader [data-need]')].filter(f=>!f.classList.contains('solved')).length;b.disabled=n>0;b.textContent=n?`Jawab ${n} tantangan dulu`:'Lanjut ▶'}
+function gate(){autoAn();const b=$('#pgNext');if(!b)return;const n=[...document.querySelectorAll('.reader [data-need]')].filter(f=>!f.classList.contains('solved')).length;b.disabled=n>0;b.textContent=n?`Jawab ${n} tantangan dulu`:'Lanjut ▶'}
 function bump(el,c){el.classList.remove(c);void el.offsetWidth;el.classList.add(c)}
 function ivQuiz(b){const f=b.closest('figure');if(f.classList.contains('solved'))return;const fb=f.querySelector('.qfb');
  if(b.dataset.ok==='1'){b.classList.add('ok');bump(b,'popin');f.querySelectorAll('.opt').forEach(x=>x.disabled=true);fb.innerHTML='<b>Betul!</b> '+fb.innerHTML;fb.hidden=false;ivSolve(f)}
@@ -426,15 +474,21 @@ function ivMatch(b){const f=b.closest('figure');if(b.disabled)return;const other
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function anStep(f,i){const it=[...f.querySelectorAll('[data-s]')],rev=f.dataset.dir==='rev',ord=rev?it.slice().reverse():it;f.classList.add('run');
  ord.forEach((x,j)=>{x.classList.toggle('done',j<i);x.classList.toggle('lit',j===i)});f.dataset.i=i;const el=ord[i],cp=f.querySelector('.vcap');
+ const pb=f.querySelector('.vpb i');if(pb)pb.style.width=Math.min(100,(i+1)/Math.max(1,ord.length)*100)+'%';
+ if(f.dataset.enc){const lv=Math.max(0,rev?ord.length-1-Math.min(i,ord.length-1):Math.min(i,ord.length-1));f.querySelectorAll('.seg').forEach(s=>{const on=+s.dataset.lv<=lv,was=s.classList.contains('on');s.classList.toggle('on',on);if(on&&!was&&!RM)bump(s,'popin')})}
  if(!el){if(cp)cp.textContent=ord.length?'Selesai ✓':'';return false}if(cp)cp.textContent=`${i+1}/${ord.length}${el.dataset.cap?' · '+el.dataset.cap:''}`;
  if(f.dataset.pk){const p=f.querySelector('.pkt'),fr=f.getBoundingClientRect(),r=el.getBoundingClientRect();p.style.opacity=1;p.style.transform=`translate(${r.left-fr.left+r.width/2-7}px,${r.top-fr.top-6}px)`}
  if(f.dataset.seq){const c=f.querySelector('.spkt'),a=+el.dataset.a,b=+el.dataset.b,y=+el.dataset.y;c.style.transition='none';c.setAttribute('cx',a);c.setAttribute('cy',y);c.style.transform='';void c.getBoundingClientRect();
   if(!RM){c.style.transition='transform .8s ease-in-out';c.style.transform=`translateX(${b-a}px)`}else c.setAttribute('cx',b)}
  return true}
 function anCtl(b){const f=b.closest('figure'),m=b.dataset.m,n=f.querySelectorAll('[data-s]').length;clearInterval(f._t);
- if(m==='reset'){f.classList.remove('run');f.dataset.i=-1;f.querySelectorAll('[data-s]').forEach(x=>x.classList.remove('done','lit'));const p=f.querySelector('.pkt');if(p)p.style.opacity=0;const c=f.querySelector('.spkt');if(c){c.style.transition='none';c.style.transform='';c.setAttribute('cx',-20)}const cp=f.querySelector('.vcap');if(cp)cp.textContent='';return}
+ if(m==='reset'){f.classList.remove('run');f.dataset.i=-1;f.querySelectorAll('[data-s]').forEach(x=>x.classList.remove('done','lit'));const p=f.querySelector('.pkt');if(p)p.style.opacity=0;f.querySelectorAll('.seg').forEach(s=>s.classList.add('on'));const pb=f.querySelector('.vpb i');if(pb)pb.style.width=0;const c=f.querySelector('.spkt');if(c){c.style.transition='none';c.style.transform='';c.setAttribute('cx',-20)}const cp=f.querySelector('.vcap');if(cp)cp.textContent='';return}
  if(m==='step'){const i=f.classList.contains('run')?+f.dataset.i+1:0;if(i>=n){anStep(f,n);return}anStep(f,i);return}
  f.dataset.dir=m==='rev'?'rev':'';let i=0;anStep(f,0);f._t=setInterval(()=>{i++;if(!anStep(f,i)||i>=n)clearInterval(f._t)},RM?600:1150)}
+/* animasi jalan sendiri begitu kelihatan di layar (sekali per tampilan) */
+const AO='IntersectionObserver'in window&&!RM?new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;AO.unobserve(e.target);const f=e.target;
+ if(f.classList.contains('run')||!document.body.contains(f))return;setTimeout(()=>{if(!f.classList.contains('run')){const b=f.querySelector('[data-act="an"][data-m="play"]');if(b)anCtl(b)}},450)}),{threshold:.55}):null;
+function autoAn(){if(!AO)return;document.querySelectorAll('.reader figure.anim:not([data-ao])').forEach(f=>{f.dataset.ao=1;AO.observe(f)})}
 document.addEventListener('input',e=>{const t=e.target;if(!t.matches||!t.matches('[data-sn]'))return;const f=t.closest('figure'),ip=f.querySelector('[data-sn="ip"]').value.trim(),pf=f.querySelector('[data-sn="pf"]').value;
  f.querySelector('.snp').textContent='/'+pf;const o=f.querySelector('.snout');o.innerHTML=subnetVis(ip+'/'+pf);bump(o,'fadein')});
 const VGUIDE=`GAYA: jelaskan seperti ke pemula total (bahkan anak SMP harus paham). Kalimat pendek, satu ide per paragraf, pakai analogi kehidupan sehari-hari sebelum istilah teknis, lalu baru istilahnya.
@@ -452,6 +506,16 @@ Lapisan bawah | singkat | keterangan
 ::seq Judul (diagram urutan pesan, dianimasikan)
 Client > Server: pesan
 Server > Client: balasan
+::chat Judul (percakapan antar perangkat ala aplikasi chat, gelembung muncul satu per satu; paling gampang dipahami pemula, utamakan ini untuk protokol tanya-jawab seperti DHCP, ARP, DNS, handshake)
+PC > Server DHCP: Halo, ada alamat IP kosong? (DISCOVER)
+Server DHCP > PC: Ada nih, 192.168.1.20 mau? (OFFER)
+::encap Judul (data dibungkus header tiap layer lalu dibuka lagi; baris pertama = data asli; "Header + Trailer" kalau ada ekor)
+Aplikasi | DATA | Data
+Transport | TCP | Segmen
+Network | IP | Paket
+Data Link | ETH + FCS | Frame
+::bits 192 (8 saklar biner yang bisa diketuk; angka 0-255 = tantangan wajib bikin angka itu; tanpa angka = mainan bebas)
+satu kalimat pengantar
 ::topo Judul (topologi, ikon otomatis dari nama perangkat)
 PC > Switch > Router > Internet
 ::steps Judul
@@ -884,6 +948,9 @@ const ACT={
  pgprev:()=>{if(!EX)return;EX.pg=Math.max(0,(EX.pg||0)-1);render();const t=$('.exw');if(t)t.scrollIntoView({block:'start'})},
  iq:ivQuiz,io:ivOrder,im:ivMatch,an:anCtl,
  ir:b=>{const r=b.parentNode.querySelector('.ra');r.hidden=false;b.remove()},
+ ib:b=>{const f=b.closest('figure');if(f.classList.contains('solved'))return;const on=!b.classList.contains('on');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.querySelector('b').textContent=on?1:0;bump(b,'popin');
+  const v=[...f.querySelectorAll('.bit.on')].reduce((a,x)=>a+ +x.dataset.v,0),o=f.querySelector('.bsum');o.innerHTML=`= <b>${v}</b> <span class="mute">biner ${v.toString(2).padStart(8,'0')}</span>`;
+  if(f.dataset.t!==undefined&&v===+f.dataset.t){f.querySelectorAll('.bit').forEach(x=>x.disabled=true);f.querySelector('.qfb').hidden=false;bump(o,'popin');ivSolve(f)}},
  msave:msave,mclear:()=>{M.res=null;M.err='';render()},analyze:()=>analyze(),
  mrm:b=>{M.files=M.files.filter(f=>f.id!==b.dataset.id);render()},
  ans:b=>answer(+b.dataset.id),
