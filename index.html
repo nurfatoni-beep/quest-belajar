@@ -106,6 +106,39 @@ figure.vis figcaption{font:700 15px "Pixelify Sans";color:var(--gold);margin-bot
 .vbits{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.vbits span{display:flex;gap:2px}.vbits i{width:15px;height:24px;display:grid;place-items:center;font:700 11px monospace;border-radius:3px;font-style:normal;background:#2a2f55}.vbits i.n{background:var(--blue)}
 .vcall{border-left:4px solid var(--gold);background:#2a250c}.vcall figcaption{color:var(--gold)}
 figure.vis pre{margin:0;white-space:pre;font:14px/1.5 ui-monospace,Consolas,monospace;color:#cfe8ff}
+figure.vis.anim{position:relative}
+.actl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.actl button{padding:6px 10px;font-size:14px}.vcap{font-weight:700;color:var(--gold);font-size:14px;flex:1 1 200px;min-height:1.2em}
+.anim [data-s]{transition:opacity .35s,transform .35s,box-shadow .35s,filter .35s}
+.anim.run [data-s]:not(.done):not(.lit){opacity:.28}
+.anim .lit{transform:scale(1.06);box-shadow:0 0 0 3px var(--gold),0 0 18px rgba(255,210,63,.55);border-radius:8px;position:relative;z-index:1}
+.vstack{padding:3px 6px}.vstack>div.lit{transform:scale(1.02)}
+.vsteps li.lit::before{background:var(--gold);color:#0b0d1d}
+.pkt{position:absolute;left:0;top:0;width:14px;height:14px;border-radius:4px;background:var(--gold);box-shadow:0 0 12px var(--gold);opacity:0;pointer-events:none;transition:transform .7s cubic-bezier(.5,0,.3,1),opacity .2s;z-index:2}
+.seqsvg g[data-s]{transition:opacity .35s}.anim.run .seqsvg g[data-s]:not(.done):not(.lit){opacity:.15}
+.seqsvg g.lit line,.seqsvg g.lit polygon{stroke:#ffd23f;fill:#ffd23f}
+.spkt{fill:#ffd23f;filter:drop-shadow(0 0 6px #ffd23f)}
+.vana{display:flex;gap:14px;align-items:flex-start;background:#10261f;border-color:#2c6b55}.vana figcaption{color:#5ee0b0}.vana p{margin:0;white-space:pre-wrap}.anai{flex:none;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.vint{background:linear-gradient(135deg,#1d2350,#2a1d50);border-color:#4b4fa8}.vint figcaption{color:#b9a8ff}.vint p{margin:0;font-size:18px;font-weight:700;white-space:pre-wrap}
+.vquiz,.vord,.vmat,.vrev{border-color:#4b4fa8;background:#13163a}.vquiz figcaption,.vord figcaption,.vmat figcaption,.vrev figcaption{color:#9fb4ff}
+.solved{border-color:var(--xp)!important}.solved figcaption::after{content:" ✓";color:var(--xp)}
+.qq{font-weight:700;margin:0 0 10px}.qo{display:grid;gap:8px}.qo .opt{text-align:left}
+.opt.ok,.chip.ok{background:#123a2a!important;border-color:var(--xp)!important;color:#bff5dc}.opt.no{background:#3a1420;border-color:var(--hp);opacity:.75}
+.qfb{margin:10px 0 0;padding:10px 12px;border-radius:8px;background:#102a20;border:1px solid #2c6b55}.qfb b{color:var(--xp)}
+.chip{display:inline-block;margin:0 6px 6px 0;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel2);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer}
+.chip.sel{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.oans{padding-left:22px;margin:0 0 6px;min-height:8px}.oans li{display:list-item;border-radius:8px;margin-bottom:6px}
+.mcols{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mcols>div{display:flex;flex-direction:column;align-items:stretch}.mcols .chip{border-radius:10px;text-align:left;margin:0 0 6px}
+.vrev .ra{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--panel2);animation:fadein .4s}
+.vsub input[type=range]{accent-color:var(--blue)}.snp{font:700 20px "Pixelify Sans";color:var(--blue);min-width:42px}
+.popin{animation:popin .35s}@keyframes popin{0%{transform:scale(.85)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+.fadein{animation:fadein .35s}@keyframes fadein{from{opacity:.2;transform:translateY(4px)}to{opacity:1;transform:none}}
+.pg{animation:pgin .4s ease-out}@keyframes pgin{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.pgdots{display:flex;gap:6px;margin:0 0 14px}.pgdots i{flex:1;height:6px;border-radius:3px;background:var(--line);transition:background .3s}.pgdots i.d{background:var(--xp)}.pgdots i.c{background:var(--gold)}
+.pgnav{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.lockr{text-align:center;padding:30px 10px}.lockr .pxl{animation:bob 2.4s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.pg,.popin,.fadein,.anai,.lockr .pxl{animation:none}.pkt,.anim [data-s]{transition:none}}
 .seqsvg{width:100%;min-width:420px;height:auto;display:block}
 .drop{display:grid;place-items:center;gap:6px;text-align:center;padding:26px 16px;border:2px dashed var(--line);border-radius:12px;background:#0b0d1d;cursor:pointer}
 .drop.over{border-color:var(--gold);background:#1a1d3a}
@@ -194,6 +227,7 @@ badge:["..aaaaaa..",".aaccccaa.","aaccwwccaa","aacwwwwcaa","aacwwwwcaa","aaccwwc
 i_belajar:["bbbbbbb.","bwwwwwb.","bwkkwwb.","bwwwwwb.","bwkkkwb.","bwwwwwb.","bbbbbbb.","........"],
 i_latihan:["......ee",".....ee.","....ee..","d..ee...",".dee....","..dd....",".d.d....","d......."],
 i_ujian:[".kkkkkk.","kssssssk","ks....sk","ks....sk","ks.rr.sk","ks....sk","ks....sk","kkkkkkkk"],
+bulb:["..yyyy..",".yyyyyy.",".yywyyy.",".yyyyyy.","..yyyy..","..kkkk..","..kkkk..","...kk..."],
 i_bikin:[".hhhhh..","h..d..h.","...d....","...d....","...d....","...d....","...d....","...d...."],
 i_pustaka:["kkkkkkkk","krbgyrbk","krbgyrbk","kkkkkkkk","kgyrbgyk","kgyrbgyk","kkkkkkkk","........"],
 i_profil:[".yyyyyy.","yrrrrrry","yrryyrry","yryyyyry","yrryyrry",".yrrrry.","..yrry..","...yy..."]};
@@ -324,68 +358,131 @@ function mergeItems(arr){let add=0,upd=0;const d=today();
  return{add,upd}}
 async function fetchPack(p){if(!/^[\w.-]+\.json$/.test(p.file||''))throw 0;const r=await fetch('packs/'+p.file);if(!r.ok)throw 0;return r.json()}
 const inl=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>');
+const MDK={p:'x',n:0};
 function md(s){return String(s||'').replace(/\r/g,'').split(/\n\s*\n/).map(b=>{const L=b.split('\n').filter(l=>l.trim()!=='');if(!L.length)return'';
  const v=L[0].match(/^::(\w+)\s*(.*)$/);if(v)return vis(v[1].toLowerCase(),v[2].trim(),L.slice(1));
  if(/^##\s+/.test(L[0])&&L.length===1)return`<h3>${inl(L[0].replace(/^##\s+/,''))}</h3>`;
  if(L.every(l=>/^\s*[-•]\s+/.test(l)))return`<ul>${L.map(l=>`<li>${inl(l.replace(/^\s*[-•]\s+/,''))}</li>`).join('')}</ul>`;
  if(L.every(l=>/^\s*\d+[.)]\s+/.test(l)))return`<ol>${L.map(l=>`<li>${inl(l.replace(/^\s*\d+[.)]\s+/,''))}</li>`).join('')}</ol>`;
  return`<p>${L.map(inl).join('\n')}</p>`}).join('')}
-const TOPO={pc:["kkkkkkkk","kbbbbbbk","kbwbbbbk","kbbbbbbk","kkkkkkkk","...kk...","..kkkk..","........"],sw:["........","kkkkkkkk","kssssssk","kgsgsgsk","kssssssk","kkkkkkkk","........","........"],
- rt:["..kkkk..",".kbbbbk.","kbwbbwbk","kbbwwbbk","kbwbbwbk",".kbbbbk.","..kkkk..","........"],srv:["kkkkkkk.","ksssgsk.","kkkkkkk.","ksssgsk.","kkkkkkk.","ksssgsk.","kkkkkkk.","........"],
- cloud:["........","...ww...","..wwww..",".wwwwww.","wwwwwwww","wwwwwwww",".wwwwww.","........"],fw:["rrrrrrrr","rkkrkkkr","rrrrrrrr","rkkkrkkr","rrrrrrrr","rkkrkkkr","rrrrrrrr","........"],
- ap:["k.....k.",".k...k..","..k.k...","...k....","...k....","..kkk...",".kgssk..","........"],hp:["..kkkk..","..kbbk..","..kbbk..","..kbbk..","..kbbk..","..kkkk..","........","........"]};
-function topoIcon(n){const t=n.toLowerCase();const k=/firewall/.test(t)?'fw':/internet|cloud|awan|\bisp\b|\bwan\b|upstream/.test(t)?'cloud':/switch/.test(t)?'sw':/router|\bbras\b|\bbng\b|gateway|\bpe\b|\bce\b|mikrotik/.test(t)?'rt':/\bap\b|wifi|wireless|\bonu\b|\bont\b|modem/.test(t)?'ap':/\bhp\b|phone|ponsel/.test(t)?'hp':/pc|laptop|komputer|client|klien|host|user|pelanggan/.test(t)?'pc':'srv';
- return sprite(TOPO[k],{w:'#cfe8ff',b:'#2f9bff',s:'#7d8299',g:'#3ad6c4',r:'#e2403c',k:'#d8dcf0'},4)}
-function vis(t,ttl,L){const fig=(h,cls='')=>`<figure class="vis ${cls}">${ttl?`<figcaption>${esc(ttl)}</figcaption>`:''}${h}</figure>`,sp=l=>l.split('|').map(x=>x.trim());
+/* halaman materi: dipotong di tiap "## Judul" */
+function pages(body){const P=[[]];String(body||'').replace(/\r/g,'').split(/\n\s*\n/).forEach(b=>{if(/^##\s+/.test(b.trim())&&P[P.length-1].some(x=>x.trim()))P.push([]);P[P.length-1].push(b)});return P.map(p=>p.join('\n\n')).filter(p=>p.trim())}
+const ivKey=()=>MDK.p+'~'+(MDK.n++);
+const ivDone=k=>!!(EX&&EX.iv&&EX.iv[k]);
+function hashStr(s){let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function seeded(a,seed){const r=a.slice();let h=hashStr(seed)||1;for(let i=r.length-1;i>0;i--){h=Math.imul(h^(h>>>15),2246822507)>>>0;const j=h%(i+1);[r[i],r[j]]=[r[j],r[i]]}
+ if(r.length>1&&r.every((x,i)=>x===a[i]))r.push(r.shift());return r}
+const ANCTL=(rev)=>`<div class="actl"><button class="sm" data-act="an" data-m="play">▶ Putar</button>${rev?'<button class="sm" data-act="an" data-m="rev">▲ Balik</button>':''}<button class="sm" data-act="an" data-m="step">Langkah ›</button><button class="sm" data-act="an" data-m="reset" aria-label="Ulang">↺</button><span class="vcap"></span></div>`;
+function vis(t,ttl,L){const fig=(h,cls='',at='')=>`<figure class="vis ${cls}" ${at}>${ttl?`<figcaption>${esc(ttl)}</figcaption>`:''}${h}</figure>`,sp=l=>l.split('|').map(x=>x.trim()),cap=s=>esc(String(s).replace(/\*\*|`/g,''));
  try{switch(t){
- case'flow':return fig(L.map(l=>`<div class="vflow">${l.split(/\s*(?:->|→|>)\s*/).filter(Boolean).map((n,i)=>`${i?'<span class="arr">→</span>':''}<span class="node">${inl(n)}</span>`).join('')}</div>`).join(''));
- case'stack':return fig(`<div class="vstack">${L.map((l,i)=>{const c=sp(l);return`<div style="background:${BCOL[i%8]}"><b>${inl(c[0])}</b><span>${inl(c[1]||'')}</span><span>${inl(c.slice(2).join(' | '))}</span></div>`}).join('')}</div>`);
+ case'flow':return fig(L.map(l=>`<div class="vflow">${l.split(/\s*(?:->|→|>)\s*/).filter(Boolean).map((n,i)=>`${i?'<span class="arr">→</span>':''}<span class="node" data-s data-cap="${cap(n)}">${inl(n)}</span>`).join('')}</div>`).join('')+'<span class="pkt"></span>'+ANCTL(),'anim','data-pk="1"');
+ case'stack':return fig(`<div class="vstack">${L.map((l,i)=>{const c=sp(l);return`<div data-s data-cap="${cap(c[0]+(c[2]?': '+c[2]:''))}" style="background:${BCOL[i%8]}"><b>${inl(c[0])}</b><span>${inl(c[1]||'')}</span><span>${inl(c.slice(2).join(' | '))}</span></div>`}).join('')}</div>`+ANCTL(1),'anim');
  case'table':{const H=sp(L[0]||'');return fig(`<table class="vtab"><thead><tr>${H.map(h=>`<th>${inl(h)}</th>`).join('')}</tr></thead><tbody>${L.slice(1).map(l=>`<tr>${sp(l).map(c=>`<td>${inl(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`)}
  case'compare':return fig(`<div class="vcmp">${L.map((l,i)=>{const k=l.indexOf(':');return`<div style="--c:${BCOL[(i*3)%8]}"><b>${inl(k>0?l.slice(0,k):l)}</b><ul>${(k>0?l.slice(k+1):'').split(';').map(x=>x.trim()).filter(Boolean).map(x=>`<li>${inl(x)}</li>`).join('')}</ul></div>`}).join('')}</div>`);
- case'steps':return fig(`<ol class="vsteps">${L.map(l=>`<li><span>${inl(l.replace(/^\s*\d+[.)]\s*/,''))}</span></li>`).join('')}</ol>`);
- case'topo':return fig(L.map(l=>`<div class="vtopo">${l.split(/\s*(?:->|→|>|—|--)\s*/).filter(Boolean).map((n,i)=>`${i?'<span class="ln"></span>':''}<span class="nd">${topoIcon(n)}<span>${inl(n)}</span></span>`).join('')}</div>`).join(''));
+ case'steps':return fig(`<ol class="vsteps">${L.map(l=>`<li data-s><span>${inl(l.replace(/^\s*\d+[.)]\s+/,''))}</span></li>`).join('')}</ol>`+ANCTL(),'anim');
+ case'topo':return fig(L.map(l=>`<div class="vtopo">${l.split(/\s*(?:->|→|>|—|--)\s*/).filter(Boolean).map((n,i)=>`${i?'<span class="ln"></span>':''}<span class="nd" data-s data-cap="${cap(n)}">${topoIcon(n)}<span>${inl(n)}</span></span>`).join('')}</div>`).join('')+'<span class="pkt"></span>'+ANCTL(),'anim','data-pk="1"');
  case'tip':case'warn':case'info':return fig(`<p style="margin:0;white-space:pre-wrap">${L.map(inl).join('\n')}</p>`,'vcall');
+ case'analogi':return`<figure class="vis vana"><div class="anai">${sprite(SPR.bulb,null,5)}</div><div><figcaption>Ibaratnya${ttl?': '+esc(ttl):''}</figcaption><p>${L.map(inl).join('\n')}</p></div></figure>`;
+ case'intinya':return`<figure class="vis vint"><figcaption>Intinya${ttl?': '+esc(ttl):''}</figcaption><p>${L.map(inl).join('\n')}</p></figure>`;
  case'code':return fig(`<pre><code>${esc(L.join('\n'))}</code></pre>`);
- case'seq':return fig(seqSvg(L));
- case'subnet':return fig(subnetVis(ttl||L[0]||''));
+ case'seq':return fig(seqSvg(L)+ANCTL(),'anim','data-seq="1"');
+ case'subnet':{const v=ttl||L[0]||'',m=v.match(/^(.*?)\s*\/\s*(\d{1,2})$/);if(!m)return fig(subnetVis(v));
+  return`<figure class="vis vsub"><figcaption>Kalkulator subnet, coba ubah sendiri</figcaption><div class="row" style="gap:8px;margin-bottom:10px"><input data-sn="ip" value="${esc(m[1])}" aria-label="Alamat IP" style="width:170px"><b>/</b><input data-sn="pf" type="range" min="8" max="32" value="${+m[2]}" aria-label="Prefix" style="flex:1;min-width:140px"><b class="snp">/${+m[2]}</b></div><div class="snout">${subnetVis(v)}</div></figure>`}
+ case'quiz':{const k=ivKey(),ops=[],exp=[];L.forEach(l=>{const m=l.match(/^\s*([*\-?])\s+(.*)$/);if(!m)return;if(m[1]==='?')exp.push(m[2]);else ops.push({t:m[2],ok:m[1]==='*'})});
+  if(!ops.some(o=>o.ok))return fig(`<p>${L.map(inl).join('\n')}</p>`);const sv=ivDone(k);
+  return`<figure class="vis vquiz${sv?' solved':''}" data-need data-k="${k}"><figcaption>Kuis kilat</figcaption><p class="qq">${inl(ttl)}</p><div class="qo">${seeded(ops,k).map(o=>`<button class="opt${sv&&o.ok?' ok':''}" data-act="iq" data-ok="${o.ok?1:0}" ${sv?'disabled':''}><span>${inl(o.t)}</span></button>`).join('')}</div><p class="qfb" ${sv?'':'hidden'}>${sv?'<b>Betul!</b> ':''}${exp.map(inl).join(' ')}</p></figure>`}
+ case'order':{const k=ivKey(),it=L.map(x=>x.replace(/^\s*\d+[.)]\s+/,'').trim()),sv=ivDone(k);
+  return`<figure class="vis vord${sv?' solved':''}" data-need data-k="${k}" data-n="${sv?it.length:0}" data-len="${it.length}"><figcaption>Urutkan${ttl?': '+esc(ttl):''}</figcaption><p class="mute" style="margin:0 0 8px">Ketuk satu-satu sesuai urutan yang benar.</p>
+   <ol class="oans">${sv?it.map(x=>`<li class="chip ok">${inl(x)}</li>`).join(''):''}</ol><div class="opool">${sv?'':seeded(it.map((x,i)=>({x,i})),k).map(o=>`<button class="chip" data-act="io" data-i="${o.i}">${inl(o.x)}</button>`).join('')}</div><p class="qfb" ${sv?'':'hidden'}><b>Mantap, urutannya pas!</b></p></figure>`}
+ case'match':{const k=ivKey(),pr=L.map(sp).filter(p=>p.length>=2&&p[0]&&p[1]),sv=ivDone(k);
+  return`<figure class="vis vmat${sv?' solved':''}" data-need data-k="${k}" data-len="${pr.length}" data-n="${sv?pr.length:0}"><figcaption>Jodohkan${ttl?': '+esc(ttl):''}</figcaption><p class="mute" style="margin:0 0 8px">Ketuk satu di kiri, lalu pasangannya di kanan.</p>
+   <div class="mcols"><div>${seeded(pr.map((p,i)=>({t:p[0],i})),k+'l').map(o=>`<button class="chip${sv?' ok':''}" data-act="im" data-side="l" data-i="${o.i}" ${sv?'disabled':''}>${inl(o.t)}</button>`).join('')}</div><div>${seeded(pr.map((p,i)=>({t:p.slice(1).join(' | '),i})),k+'r').map(o=>`<button class="chip${sv?' ok':''}" data-act="im" data-side="r" data-i="${o.i}" ${sv?'disabled':''}>${inl(o.t)}</button>`).join('')}</div></div><p class="qfb" ${sv?'':'hidden'}><b>Semua pasangan ketemu!</b></p></figure>`}
+ case'reveal':return`<figure class="vis vrev"><figcaption>Coba tebak dulu</figcaption><p class="qq">${inl(ttl)}</p><button class="sm" data-act="ir">Lihat jawaban</button><div class="ra" hidden>${L.map(inl).join('<br>')}</div></figure>`;
  default:return`<p>${[ttl,...L].map(inl).join('\n')}</p>`}}catch(e){return`<p>${L.map(inl).join('\n')}</p>`}}
 function seqSvg(L){const ev=L.map(l=>l.match(/^\s*(.+?)\s*(?:->|→|>)\s*(.+?)\s*:\s*(.*)$/)).filter(Boolean),P=[];ev.forEach(m=>[m[1],m[2]].forEach(p=>{if(!P.includes(p))P.push(p)}));
  if(P.length<2)return`<p>${L.map(inl).join('\n')}</p>`;const W=620,gap=(W-120)/(P.length-1),x=p=>60+P.indexOf(p)*gap,H=70+ev.length*48;
  let s=P.map(p=>`<rect x="${x(p)-55}" y="6" width="110" height="30" rx="6" fill="#22264a" stroke="#30355f"/><text x="${x(p)}" y="26" text-anchor="middle" fill="#f1f3ff" font-weight="700" font-size="14">${esc(p.slice(0,16))}</text><line x1="${x(p)}" y1="36" x2="${x(p)}" y2="${H-6}" stroke="#30355f" stroke-dasharray="4 4"/>`).join('');
- ev.forEach((m,i)=>{const y=70+i*48,a=x(m[1]),b=x(m[2]),d=b>a?1:-1;s+=`<line x1="${a}" y1="${y}" x2="${b-d*8}" y2="${y}" stroke="#3ad6c4" stroke-width="2.5"/><polygon points="${b},${y} ${b-d*10},${y-5} ${b-d*10},${y+5}" fill="#3ad6c4"/><text x="${(a+b)/2}" y="${y-8}" text-anchor="middle" fill="#ffd23f" font-size="14" font-weight="700">${esc(m[3].slice(0,40))}</text>`});
- return`<svg class="seqsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Diagram urutan">${s}</svg>`}
-function subnetVis(t){const m=String(t).match(/(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\s*\/\s*(\d{1,2})/);if(!m||m.slice(1,5).some(o=>+o>255)||+m[5]>32)return`<p>${esc(t)}</p>`;
+ ev.forEach((m,i)=>{const y=70+i*48,a=x(m[1]),b=x(m[2]),d=b>a?1:-1;s+=`<g data-s data-a="${a}" data-b="${b}" data-y="${y}" data-cap="${esc(m[1]+' → '+m[2]+': '+m[3])}"><line x1="${a}" y1="${y}" x2="${b-d*8}" y2="${y}" stroke="#3ad6c4" stroke-width="2.5"/><polygon points="${b},${y} ${b-d*10},${y-5} ${b-d*10},${y+5}" fill="#3ad6c4"/><text x="${(a+b)/2}" y="${y-8}" text-anchor="middle" fill="#ffd23f" font-size="14" font-weight="700">${esc(m[3].slice(0,40))}</text></g>`});
+ return`<svg class="seqsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Diagram urutan">${s}<circle class="spkt" r="8" cx="-20" cy="-20"/></svg>`}
+function subnetVis(t){const m=String(t).match(/(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\s*\/\s*(\d{1,2})/);if(!m||m.slice(1,5).some(o=>+o>255)||+m[5]>32)return`<p class="mute">Format: 192.168.1.10 dengan prefix 0–32.</p>`;
  const n=+m[5],ip=((+m[1]<<24)>>>0)+(+m[2]<<16)+(+m[3]<<8)+(+m[4]),mask=n?(0xFFFFFFFF<<(32-n))>>>0:0,net=(ip&mask)>>>0,bc=(net|(~mask>>>0))>>>0,q=v=>[24,16,8,0].map(s=>(v>>>s)&255).join('.');
  const bits=ip.toString(2).padStart(32,'0'),host=n>=31?2**(32-n):2**(32-n)-2,f=n>=31?net:net+1,l=n>=31?bc:bc-1;
  return`<div class="vbits">${[0,1,2,3].map(o=>`<span>${[...bits.slice(o*8,o*8+8)].map((b,i)=>`<i class="${o*8+i<n?'n':''}">${b}</i>`).join('')}</span>`).join('')}</div>
  <p class="mute" style="margin:0 0 8px"><span style="color:var(--blue)">■</span> ${n} bit network · <span style="color:#8a90c0">■</span> ${32-n} bit host</p>
  <table class="vtab"><tbody>${[['Alamat',q(ip)+'/'+n],['Subnet mask',q(mask)],['Network',q(net)],['Broadcast',n>=31?'-':q(bc)],['Host pertama – terakhir',q(f)+' – '+q(l)],['Host usable',host.toLocaleString('id-ID')]].map(r=>`<tr><td>${r[0]}</td><td><b>${r[1]}</b></td></tr>`).join('')}</tbody></table>`}
-const VGUIDE=`VISUAL (wajib kalau konsepnya bisa digambar, minimal 1 per materi). Sisipkan di "body" sebagai blok sendiri, dipisah baris kosong sebelum dan sesudahnya. Format persis:
-::flow Judul
+/* ===== interaksi & animasi ===== */
+function ivSolve(fig){fig.classList.add('solved');const k=fig.dataset.k;if(EX){EX.iv=EX.iv||{};EX.iv[k]=1}gate()}
+function gate(){const b=$('#pgNext');if(!b)return;const n=[...document.querySelectorAll('.reader [data-need]')].filter(f=>!f.classList.contains('solved')).length;b.disabled=n>0;b.textContent=n?`Jawab ${n} tantangan dulu`:'Lanjut ▶'}
+function bump(el,c){el.classList.remove(c);void el.offsetWidth;el.classList.add(c)}
+function ivQuiz(b){const f=b.closest('figure');if(f.classList.contains('solved'))return;const fb=f.querySelector('.qfb');
+ if(b.dataset.ok==='1'){b.classList.add('ok');bump(b,'popin');f.querySelectorAll('.opt').forEach(x=>x.disabled=true);fb.innerHTML='<b>Betul!</b> '+fb.innerHTML;fb.hidden=false;ivSolve(f)}
+ else{b.classList.add('no');b.disabled=true;bump(b,'shake')}}
+function ivOrder(b){const f=b.closest('figure'),n=+f.dataset.n;if(+b.dataset.i===n){const li=document.createElement('li');li.className='chip ok popin';li.innerHTML=b.innerHTML;f.querySelector('.oans').appendChild(li);b.remove();f.dataset.n=n+1;
+  if(n+1>=+f.dataset.len){f.querySelector('.qfb').hidden=false;ivSolve(f)}}else bump(b,'shake')}
+function ivMatch(b){const f=b.closest('figure');if(b.disabled)return;const other=f.querySelector(`.chip.sel[data-side="${b.dataset.side==='l'?'r':'l'}"]`);
+ f.querySelectorAll(`.chip.sel[data-side="${b.dataset.side}"]`).forEach(x=>x.classList.remove('sel'));if(!other){b.classList.add('sel');return}
+ if(other.dataset.i===b.dataset.i){[b,other].forEach(x=>{x.classList.remove('sel');x.classList.add('ok');x.disabled=true;bump(x,'popin')});f.dataset.n=+f.dataset.n+1;if(+f.dataset.n>=+f.dataset.len){f.querySelector('.qfb').hidden=false;ivSolve(f)}}
+ else{other.classList.remove('sel');[b,other].forEach(x=>bump(x,'shake'))}}
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function anStep(f,i){const it=[...f.querySelectorAll('[data-s]')],rev=f.dataset.dir==='rev',ord=rev?it.slice().reverse():it;f.classList.add('run');
+ ord.forEach((x,j)=>{x.classList.toggle('done',j<i);x.classList.toggle('lit',j===i)});f.dataset.i=i;const el=ord[i],cp=f.querySelector('.vcap');
+ if(!el){if(cp)cp.textContent=ord.length?'Selesai ✓':'';return false}if(cp)cp.textContent=`${i+1}/${ord.length}${el.dataset.cap?' · '+el.dataset.cap:''}`;
+ if(f.dataset.pk){const p=f.querySelector('.pkt'),fr=f.getBoundingClientRect(),r=el.getBoundingClientRect();p.style.opacity=1;p.style.transform=`translate(${r.left-fr.left+r.width/2-7}px,${r.top-fr.top-6}px)`}
+ if(f.dataset.seq){const c=f.querySelector('.spkt'),a=+el.dataset.a,b=+el.dataset.b,y=+el.dataset.y;c.style.transition='none';c.setAttribute('cx',a);c.setAttribute('cy',y);c.style.transform='';void c.getBoundingClientRect();
+  if(!RM){c.style.transition='transform .8s ease-in-out';c.style.transform=`translateX(${b-a}px)`}else c.setAttribute('cx',b)}
+ return true}
+function anCtl(b){const f=b.closest('figure'),m=b.dataset.m,n=f.querySelectorAll('[data-s]').length;clearInterval(f._t);
+ if(m==='reset'){f.classList.remove('run');f.dataset.i=-1;f.querySelectorAll('[data-s]').forEach(x=>x.classList.remove('done','lit'));const p=f.querySelector('.pkt');if(p)p.style.opacity=0;const c=f.querySelector('.spkt');if(c){c.style.transition='none';c.style.transform='';c.setAttribute('cx',-20)}const cp=f.querySelector('.vcap');if(cp)cp.textContent='';return}
+ if(m==='step'){const i=f.classList.contains('run')?+f.dataset.i+1:0;if(i>=n){anStep(f,n);return}anStep(f,i);return}
+ f.dataset.dir=m==='rev'?'rev':'';let i=0;anStep(f,0);f._t=setInterval(()=>{i++;if(!anStep(f,i)||i>=n)clearInterval(f._t)},RM?600:1150)}
+document.addEventListener('input',e=>{const t=e.target;if(!t.matches||!t.matches('[data-sn]'))return;const f=t.closest('figure'),ip=f.querySelector('[data-sn="ip"]').value.trim(),pf=f.querySelector('[data-sn="pf"]').value;
+ f.querySelector('.snp').textContent='/'+pf;const o=f.querySelector('.snout');o.innerHTML=subnetVis(ip+'/'+pf);bump(o,'fadein')});
+const VGUIDE=`GAYA: jelaskan seperti ke pemula total (bahkan anak SMP harus paham). Kalimat pendek, satu ide per paragraf, pakai analogi kehidupan sehari-hari sebelum istilah teknis, lalu baru istilahnya.
+STRUKTUR: materi dibagi jadi langkah-langkah pakai sub-judul "## Judul" (tiap "## " = 1 halaman, 2-5 halaman per materi). Halaman pertama mulai dengan blok ::intinya lalu ::analogi. Tiap halaman wajib punya minimal 1 visual, dan tiap 1-2 halaman ada 1 interaksi (::quiz, ::order, ::match, atau ::reveal).
+BLOK (masing-masing blok sendiri, dipisah baris kosong sebelum dan sesudahnya; di dalam blok JANGAN ada baris kosong). Format persis:
+::intinya
+1-2 kalimat inti materi, bahasa super sederhana
+::analogi Judul singkat
+Perumpamaan sehari-hari (kurir, kantor pos, jalan tol, rumah, dll) yang menjelaskan konsepnya
+::flow Judul (bisa dianimasikan: paket berjalan dari kiri ke kanan)
 A > B > C
-::stack Judul
+::stack Judul (lapisan, atas ke bawah)
 Lapisan atas | singkat | keterangan
 Lapisan bawah | singkat | keterangan
-::seq Judul
+::seq Judul (diagram urutan pesan, dianimasikan)
 Client > Server: pesan
 Server > Client: balasan
+::topo Judul (topologi, ikon otomatis dari nama perangkat)
+PC > Switch > Router > Internet
+::steps Judul
+Langkah satu
+Langkah dua
 ::table Judul
 Kolom1 | Kolom2 | Kolom3
 isi | isi | isi
 ::compare Judul
 Hal A: poin; poin; poin
 Hal B: poin; poin; poin
-::steps Judul
-Langkah satu
-Langkah dua
-::topo Judul
-PC > Switch > Router > Internet
 ::subnet 192.168.1.10/26
 ::tip Judul
-isi tips singkat
+isi tips singkat (atau ::warn untuk jebakan, ::info untuk info)
 ::code Judul
 baris perintah/konfigurasi
-Teks biasa: paragraf dipisah baris kosong, poin pakai "- ", sub-judul pakai "## Judul".`;
+::quiz Pertanyaan singkat?
+* jawaban benar
+- jawaban salah
+- jawaban salah
+? penjelasan kenapa jawaban benar itu benar
+::order Judul
+langkah pertama
+langkah kedua
+langkah ketiga
+::match Judul
+istilah | artinya
+istilah | artinya
+::reveal Pertanyaan pancingan?
+jawabannya
+Teks biasa: paragraf dipisah baris kosong, poin pakai "- ". Jangan pakai karakter ">" di dalam teks node flow/topo.`;
 
 /* ===== course structure ===== */
 function course(){return S.babs.map((b,bi)=>{const its=S.items.filter(i=>i.tid===b.id),les=its.filter(i=>i.type==='lesson'),cards=its.filter(i=>i.type==='card'),ex=[];
@@ -478,16 +575,20 @@ function openEx(ci,ei){const C=course(),c=C[ci],e=c&&c.ex[ei];if(!e)return;if(!u
  if(location.hash.slice(1)!=='belajar')location.hash='belajar';render();scrollTo(0,0)}
 function exView(){const C=course(),c=C[EX.ci],e=c&&c.ex[EX.ei];if(!e){EX=null;return courseView()}const q=EX.qs,dn=c.ex.filter(done).length;
  const need2=q.length?(e.kind==='test'?Math.ceil(q.length*.7):e.kind==='cards'?Math.max(1,q.length-1):Math.ceil(q.length*2/3)):0;EX.need=need2;
- const left=e.kind==='lesson'?`<span class="mute">Materi · ${esc(c.bab.name)}</span><h1 style="font-size:clamp(26px,4vw,36px);margin:8px 0 16px">${esc(e.title)}</h1><div class="reader">${md(e.item.body)}</div>`
+ let P=[],pg=0,lockR=false;if(e.kind==='lesson'){P=pages(e.item.body);if(!P.length)P=[''];pg=Math.max(0,Math.min(EX.pg||0,P.length-1));EX.pg=pg;EX.seen=Math.max(EX.seen||0,pg);MDK.p=e.id+':'+pg;MDK.n=0;lockR=!done(e)&&EX.seen<P.length-1}
+ const left=e.kind==='lesson'?`<span class="mute">Materi · ${esc(c.bab.name)}</span><h1 style="font-size:clamp(26px,4vw,36px);margin:8px 0 12px">${esc(e.title)}</h1>
+  ${P.length>1?`<div class="pgdots" aria-label="Langkah ${pg+1} dari ${P.length}">${P.map((_,i)=>`<i class="${i<pg?'d':i===pg?'c':''}"></i>`).join('')}</div>`:''}<div class="reader pg" id="pgBox">${md(P[pg])}</div>
+  ${P.length>1?`<div class="row sp pgnav"><button data-act="pgprev" ${pg?'':'disabled'}>◀ Sebelumnya</button><span class="mute">Langkah ${pg+1} / ${P.length}</span>${pg<P.length-1?'<button class="cta" id="pgNext" data-act="pgnext">Lanjut ▶</button>':'<span class="gold"><b>Materi tamat! Jawab tantangannya ✓</b></span>'}</div>`:''}`
   :e.kind==='cards'?`<span class="mute">Hafalan · ${esc(c.bab.name)}</span><h1 style="font-size:clamp(26px,4vw,36px);margin:8px 0 10px">${esc(e.title)}</h1><p class="mute">Pelajari ${e.cards.length} kartu ini dulu, terus jawab tantangannya di sebelah.</p>${e.cards.map(k=>`<div class="flashc"><div>${esc(k.q)}</div><div>${esc(k.a)}</div></div>`).join('')}`
   :`<span class="mute">Ujian bab · ${esc(c.bab.name)}</span><h1 style="font-size:clamp(26px,4vw,36px);margin:8px 0 10px">Ujian bab: ${esc(c.bab.name)}</h1><p>${q.length} soal dari semua kartu di bab ini. Lulus kalau benar minimal ${need2} soal, dan kamu dapat lencana bab.</p>${sprite(SPR.badge,{a:BCOL[EX.ci%8],c:mix(BCOL[EX.ci%8],'#ffffff',.5)},10)}<p class="mute" style="margin-top:12px">Belum pede? Ulangi latihan hafalannya dulu, atau drill kartu di menu Latihan.</p>`;
- const right=q.length?`<h2>Tantangan</h2><p class="mute">Benar minimal ${need2} dari ${q.length} buat lulus.</p>${q.map((x,qi)=>`<div class="mc"><div class="q">${qi+1}. ${esc(x.q)}</div><div class="opts">${x.o.map((o,oi)=>{const cls=EX.sub?(oi===x.a?'ok':EX.pick[qi]===oi?'no':''):EX.pick[qi]===oi?'sel':'';return`<button class="opt ${cls}" data-act="pick" data-q="${qi}" data-o="${oi}" ${EX.sub?'disabled':''}><b>${'ABCD'[oi]}</b><span>${esc(o)}</span></button>`}).join('')}</div></div>`).join('')}
+ const right=lockR?`<h2>Tantangan</h2><div class="lockr">${sprite(SPR.badge,{a:BCOL[EX.ci%8],c:mix(BCOL[EX.ci%8],'#ffffff',.5)},8)}<p><b>Tantangan kebuka setelah kamu sampai langkah terakhir materi.</b></p><p class="mute">Sekarang di langkah ${pg+1} dari ${P.length}. Pelan-pelan aja, coba semua animasi dan kuisnya.</p></div>`
+  :q.length?`<h2>Tantangan</h2><p class="mute">Benar minimal ${need2} dari ${q.length} buat lulus.</p>${q.map((x,qi)=>`<div class="mc"><div class="q">${qi+1}. ${esc(x.q)}</div><div class="opts">${x.o.map((o,oi)=>{const cls=EX.sub?(oi===x.a?'ok':EX.pick[qi]===oi?'no':''):EX.pick[qi]===oi?'sel':'';return`<button class="opt ${cls}" data-act="pick" data-q="${qi}" data-o="${oi}" ${EX.sub?'disabled':''}><b>${'ABCD'[oi]}</b><span>${esc(o)}</span></button>`}).join('')}</div></div>`).join('')}
   ${EX.sub?`<div class="exp"><b>${EX.pass?`Lulus! ${EX.score}/${q.length} benar${EX.gain?` · +${EX.gain} XP`:''}`:`Belum lulus (${EX.score}/${q.length}). Baca lagi materinya, terus coba lagi.`}</b></div><div class="row" style="margin-top:12px">${EX.pass?'':`<button class="cta" data-act="exretry">Coba lagi</button>`}</div>`
    :`<button class="go" data-act="exsubmit" style="width:100%" ${Object.keys(EX.pick).length<q.length?'disabled':''}>Kirim jawaban</button>`}`
   :`<h2>Tantangan</h2><p class="mute">Bab ini belum punya cukup kartu buat bikin soal. Tandai selesai kalau udah paham materinya.</p>${done(e)?'<p class="exp">Udah selesai.</p>':`<button class="go" data-act="exmark">Tandai selesai (+${e.xp} XP)</button>`}`;
  const C2=C,nxt=EX.ei+1<c.ex.length?[EX.ci,EX.ei+1]:EX.ci+1<C2.length?[EX.ci+1,0]:null,canN=nxt&&(done(e)||EX.pass)&&(unlocked(C2,nxt[0],nxt[1])||done(C2[nxt[0]].ex[nxt[1]]));
  setTimeout(()=>{$('#bottom').innerHTML=`<div class="bottom"><div class="in"><button class="sm" data-act="exclose" aria-label="Kembali ke daftar bab">☰</button><div style="flex:1;min-width:0"><b>${esc(e.title)}</b><br><span class="mute">${esc(c.bab.name)} · ${EX.ei+1}/${c.ex.length} · <span class="gold">${e.xp} XP</span></span></div>
-  <button data-act="exprev" ${EX.ei===0&&EX.ci===0?'disabled':''}>Back</button><button class="${canN?'cta':''}" data-act="exnext" ${canN?'':'disabled'}>${nxt?'Next':'Selesai'}</button></div></div>`},0);
+  <button data-act="exprev" ${EX.ei===0&&EX.ci===0?'disabled':''}>Back</button><button class="${canN?'cta':''}" data-act="exnext" ${canN?'':'disabled'}>${nxt?'Next':'Selesai'}</button></div></div>`;gate()},0);
  return`<div class="row sp" style="margin-bottom:10px"><span class="mute">${esc(S.cls.topic)} / <b style="color:var(--ink)">${esc(c.bab.name)}</b></span><div style="width:min(260px,50%)">${bar('xp',dn,c.ex.length)}</div></div>
  <div class="exw"><section>${left}</section><section>${right}</section></div>`}
 function exSubmit(){const C=course(),c=C[EX.ci],e=c.ex[EX.ei];let sc=0;
@@ -779,6 +880,10 @@ const ACT={
  tback:()=>{T=null;render()},
  bt:b=>{BT=b.dataset.id;render()},
  gtype:b=>{GT=b.dataset.id;render()},
+ pgnext:()=>{if(!EX)return;EX.pg=(EX.pg||0)+1;render();const t=$('.exw');if(t)t.scrollIntoView({block:'start',behavior:RM?'auto':'smooth'})},
+ pgprev:()=>{if(!EX)return;EX.pg=Math.max(0,(EX.pg||0)-1);render();const t=$('.exw');if(t)t.scrollIntoView({block:'start'})},
+ iq:ivQuiz,io:ivOrder,im:ivMatch,an:anCtl,
+ ir:b=>{const r=b.parentNode.querySelector('.ra');r.hidden=false;b.remove()},
  msave:msave,mclear:()=>{M.res=null;M.err='';render()},analyze:()=>analyze(),
  mrm:b=>{M.files=M.files.filter(f=>f.id!==b.dataset.id);render()},
  ans:b=>answer(+b.dataset.id),
